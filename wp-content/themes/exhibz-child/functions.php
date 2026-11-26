@@ -2640,7 +2640,36 @@ function tsr_flush_result_caches(): void {
 	update_option( 'tsr_results_cache_gen', tsr_cache_gen() + 1, true );
 	delete_transient( 'tsr_total_finishers' );
 	delete_transient( 'tsr_sitemap_xml' );
+	tsr_purge_page_cache();
 }
+
+/**
+ * Empty the WP Rocket page cache once, at the end of the request (owner
+ * 2026-11-26). Results, standings, records and /runner/ are cached as whole
+ * HTML pages by WP Rocket, which knows nothing about our cache generation —
+ * without this they would show the old results until the cache lifespan
+ * runs out. A bulk import fires the flush once per table, so the purge is
+ * deferred to shutdown and runs only once. No-op without WP Rocket.
+ */
+function tsr_purge_page_cache(): void {
+	static $queued = false;
+	if ( $queued ) {
+		return;
+	}
+	$queued = true;
+	add_action( 'shutdown', static function (): void {
+		if ( function_exists( 'rocket_clean_domain' ) ) {
+			rocket_clean_domain();
+		}
+	} );
+}
+
+// Settings shown on many pages (season cause block, track labels/laps/records-from).
+add_action( 'updated_option', static function ( string $option ): void {
+	if ( 'tsr_cause' === $option || 0 === strpos( $option, 'tsr_track_' ) ) {
+		tsr_purge_page_cache();
+	}
+} );
 
 add_action( 'tsr_results_updated', 'tsr_flush_result_caches' );
 add_action( 'save_post_ts_result', 'tsr_flush_result_caches' );
