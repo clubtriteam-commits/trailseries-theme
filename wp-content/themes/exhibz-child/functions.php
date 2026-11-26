@@ -16,6 +16,8 @@ add_action( 'after_setup_theme', static function (): void {
 	add_theme_support( 'title-tag' );
 	add_theme_support( 'post-thumbnails' );
 	add_theme_support( 'html5', array( 'search-form', 'gallery', 'caption', 'style', 'script' ) );
+	// Header logo is shown at most 70 px tall: a 2× copy instead of the full upload (Lighthouse 2026-11-26).
+	add_image_size( 'tsr-logo', 0, 140 );
 
 	/**
 	 * Navigation menu locations.
@@ -2785,3 +2787,41 @@ add_action( 'save_post_ts_partner', static function ( int $post_id ): void {
 
 // Runner profile and search (/runner/).
 require_once get_stylesheet_directory() . '/inc/runner.php';
+
+
+// ── Image delivery (Lighthouse 2026-11-26) ───────────────────────────────────
+
+// Resized copies WordPress makes from new uploads are saved as WebP (about a
+// third smaller than JPEG/PNG at the same quality). The original file stays
+// as uploaded. Only when the server's image library can write WebP.
+add_filter( 'image_editor_output_format', static function ( array $formats ): array {
+	if ( wp_image_editor_supports( array( 'mime_type' => 'image/webp' ) ) ) {
+		$formats['image/jpeg'] = 'image/webp';
+		$formats['image/png']  = 'image/webp';
+	}
+	return $formats;
+} );
+
+// Header logo: let the browser pick the 140 px copy (tsr-logo) — it was
+// downloading the 393×418 original for a 59×63 slot.
+add_filter( 'get_custom_logo_image_attributes', static function ( array $attr ): array {
+	$attr['sizes'] = '70px';
+	return $attr;
+} );
+
+/**
+ * An image the owner gave as a URL (admin fields such as the start photo):
+ * a responsive <img> with srcset when it is in this site's media library,
+ * else a plain lazy <img>.
+ *
+ * @param string $url   Image URL.
+ * @param string $alt   Alt text.
+ * @param string $sizes The sizes attribute (displayed width).
+ */
+function tsr_url_image( string $url, string $alt, string $sizes ): string {
+	$id = attachment_url_to_postid( $url );
+	if ( $id ) {
+		return wp_get_attachment_image( $id, 'large', false, array( 'alt' => $alt, 'sizes' => $sizes, 'loading' => 'lazy', 'decoding' => 'async' ) );
+	}
+	return sprintf( '<img src="%s" alt="%s" loading="lazy" decoding="async">', esc_url( $url ), esc_attr( $alt ) );
+}

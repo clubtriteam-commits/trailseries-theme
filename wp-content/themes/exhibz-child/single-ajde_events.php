@@ -349,7 +349,7 @@ while ( have_posts() ) :
 									<?php endif; ?>
 								</div>
 								<?php if ( '' !== $tsr_sphoto ) : ?>
-									<figure><img src="<?php echo esc_url( $tsr_sphoto ); ?>" alt="Мястото на старта" loading="lazy" decoding="async"><figcaption>Мястото на старта</figcaption></figure>
+									<figure><?php echo tsr_url_image( $tsr_sphoto, 'Мястото на старта', '(max-width: 900px) calc(100vw - 2rem), 470px' ); // phpcs:ignore WordPress.Security.EscapeOutput -- built from escaped parts ?><figcaption>Мястото на старта</figcaption></figure>
 								<?php endif; ?>
 							</div>
 						</section>
