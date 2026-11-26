@@ -7242,7 +7242,7 @@ h1, h2, h3, h4, h5, h6 {
 	text-decoration: none !important;
 }
 .tsr-ev__reg:hover, .tsr-ev__reg:focus-visible { background: #a63c0b; }
-.tsr-ev__reg--block { display: flex; width: 100%; }
+.tsr-ev__reg--block { display: flex; box-sizing: border-box; width: 100%; }
 .tsr-ev__side-link { display: block; margin-top: .7rem; color: var(--tsr-blue-dk); font-size: .88rem; font-weight: 700; text-align: center; text-decoration: none; }
 .tsr-ev__cause { overflow: hidden; padding: 0; border-color: #f9c8dc; background: linear-gradient(180deg, #fff0f6, #fff); }
 .tsr-ev__cause img { display: block; width: 100%; height: 150px; object-fit: cover; }
