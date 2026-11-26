@@ -424,7 +424,7 @@ function tsr_render_standings_panel( array $rows, string $key, string $heading, 
 			<?php if ( $limit > 3 ) : ?>
 				<div class="tsr-results-wrap">
 					<table class="tsr-results tsr-standings-table">
-						<caption class="screen-reader-text"><?php echo esc_html( $heading ); ?> — от <?php echo esc_html( (string) $place( $rows[3], 3 ) ); ?> до <?php echo esc_html( (string) $place( $rows[ $limit - 1 ], $limit - 1 ) ); ?> място</caption>
+						<caption class="screen-reader-text"><?php echo esc_html( $heading ); ?> - от <?php echo esc_html( (string) $place( $rows[3], 3 ) ); ?> до <?php echo esc_html( (string) $place( $rows[ $limit - 1 ], $limit - 1 ) ); ?> място</caption>
 						<thead>
 							<tr>
 								<th scope="col">#</th>
@@ -457,7 +457,7 @@ function tsr_render_standings_panel( array $rows, string $key, string $heading, 
 					<?php if ( $show_all ) : ?>
 						<a href="<?php echo esc_url( add_query_arg( array( 'sezon' => $season, 'pol' => $key ), get_permalink() ) . '#tsr-panel-' . $key ); ?>">Покажи само първите <?php echo esc_html( (string) TSR_STANDINGS_TOP ); ?></a>
 					<?php else : ?>
-						<a href="<?php echo esc_url( add_query_arg( array( 'sezon' => $season, 'pol' => $key, 'vsichki' => 1 ), get_permalink() ) . '#tsr-panel-' . $key ); ?>">Покажи всички <?php echo esc_html( (string) $total ); ?><span class="screen-reader-text"> — <?php echo esc_html( $heading ); ?></span></a>
+						<a href="<?php echo esc_url( add_query_arg( array( 'sezon' => $season, 'pol' => $key, 'vsichki' => 1 ), get_permalink() ) . '#tsr-panel-' . $key ); ?>">Покажи всички <?php echo esc_html( (string) $total ); ?><span class="screen-reader-text"> - <?php echo esc_html( $heading ); ?></span></a>
 					<?php endif; ?>
 				</p>
 			<?php endif; ?>
@@ -507,7 +507,7 @@ function tsr_render_standings_panel( array $rows, string $key, string $heading, 
 
 			<?php if ( ! $has_cat_meta ) : ?>
 				<div class="tsr-notice tsr-notice--info">
-					<p>Класирането за този сезон показва само броя финиши — липсват данни за дистанциите.</p>
+					<p>Класирането за този сезон показва само броя финиши - липсват данни за дистанциите.</p>
 				</div>
 			<?php endif; ?>
 
@@ -557,7 +557,7 @@ function tsr_render_standings_panel( array $rows, string $key, string $heading, 
 				</p>
 			<?php else : ?>
 				<p class="tsr-standings-note">
-					При равен брой точки предимство има този с повече подиуми, а при равни подиуми — с по-предните.
+					При равен брой точки предимство има този с повече подиуми, а при равни подиуми - с по-предните.
 					<a href="<?php echo esc_url( home_url( '/pravila/' ) ); ?>">Пълните правила за класиране</a>
 				</p>
 			<?php endif; ?>

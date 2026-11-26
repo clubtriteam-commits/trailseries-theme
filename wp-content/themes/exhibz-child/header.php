@@ -87,9 +87,9 @@
 									<span class="tsr-mega__race-name"><?php echo esc_html( $tsr_mr['name'] ); ?></span>
 									<span class="tsr-mega__race-month"><?php echo esc_html( $tsr_mr['month'] ); ?></span>
 									<span class="tsr-mega__race-links">
-										<a href="<?php echo esc_url( $tsr_mr['details'] ); ?>">Детайли<span class="screen-reader-text"> — <?php echo esc_html( $tsr_mr['name'] ); ?></span></a>
+										<a href="<?php echo esc_url( $tsr_mr['details'] ); ?>">Детайли<span class="screen-reader-text"> - <?php echo esc_html( $tsr_mr['name'] ); ?></span></a>
 										<?php if ( '' !== $tsr_mr['results'] ) : ?>
-											<a href="<?php echo esc_url( $tsr_mr['results'] ); ?>">Резултати<span class="screen-reader-text"> — <?php echo esc_html( $tsr_mr['name'] ); ?></span></a>
+											<a href="<?php echo esc_url( $tsr_mr['results'] ); ?>">Резултати<span class="screen-reader-text"> - <?php echo esc_html( $tsr_mr['name'] ); ?></span></a>
 										<?php endif; ?>
 									</span>
 								</li>
@@ -121,7 +121,7 @@
 	// Shrink on scroll with hysteresis. The header is sticky (in the page
 	// flow), so shrinking it moves the page up by ~37 px and Chrome's scroll
 	// anchoring pulls scrollY back by the same amount. With one threshold
-	// (80 px) that flipped the state back and forth on every frame — the
+	// (80 px) that flipped the state back and forth on every frame - the
 	// header "trembled" whenever the page stopped near the top. The gap
 	// between the two thresholds (120 / 40) is larger than the size change.
 	var shrunk = false, queued = false;

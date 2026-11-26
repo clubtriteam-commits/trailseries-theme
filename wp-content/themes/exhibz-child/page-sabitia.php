@@ -52,7 +52,7 @@ get_header();
 		<p class="tsr-page-hero__kicker">TrailSeries.bg</p>
 		<h1 class="tsr-page-hero__title">Събития</h1>
 		<p class="tsr-page-hero__subtitle">
-			Всички събития от сериите — по години, от 2012 до днес
+			Всички събития от сериите - по години, от 2012 до днес
 		</p>
 	</div>
 </div>

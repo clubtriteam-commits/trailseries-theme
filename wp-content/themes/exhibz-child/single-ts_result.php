@@ -93,7 +93,7 @@ function tsr_section_label( WP_Post $post, string $hub_slug ): string {
 		$cat_part = urldecode( substr( $post->post_name, strlen( $hub_slug ) + 1 ) );
 		// Unnamed tables on very old pages produce "all", "all-2", ... parts.
 		if ( preg_match( '/^all(?:-(\d+))?$/', $cat_part, $m ) ) {
-			return isset( $m[1] ) ? 'Резултати — част ' . $m[1] : 'Резултати';
+			return isset( $m[1] ) ? 'Резултати - част ' . $m[1] : 'Резултати';
 		}
 		return mb_strtoupper( str_replace( '-', ' ', $cat_part ), 'UTF-8' );
 	}

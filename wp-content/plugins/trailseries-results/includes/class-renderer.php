@@ -53,7 +53,7 @@ final class TSR_Renderer {
 		$cells = array();
 		foreach ( TSR_Schema::CORE_COLUMNS as $column ) {
 			$cells[ $column ] = match ( $column ) {
-				'place'       => null === $row->place ? '—' : (string) $row->place,
+				'place'       => null === $row->place ? '-' : (string) $row->place,
 				'first_name'  => $row->first_name,
 				'last_name'   => $row->last_name,
 				'team'        => $row->team,
@@ -64,7 +64,7 @@ final class TSR_Renderer {
 			};
 		}
 		foreach ( $row->splits as $i => $split ) {
-			$cells[ 'split-' . ( $i + 1 ) ] = $split ?? '—';
+			$cells[ 'split-' . ( $i + 1 ) ] = $split ?? '-';
 		}
 		return $cells;
 	}

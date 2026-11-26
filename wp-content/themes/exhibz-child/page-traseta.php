@@ -84,7 +84,7 @@ if ( ! function_exists( 'tsr_trk_row' ) ) {
 			<?php if ( $modal_stats ) : ?>data-stats="<?php echo esc_attr( (string) wp_json_encode( $modal_stats ) ); ?>"<?php endif; ?>>
 			<div class="tsr-trk__km">
 				<?php // The button's name starts with the visible text; the full variant and race follow for screen readers. ?>
-				<button class="tsr-trk__open" type="button" aria-haspopup="dialog"><?php echo esc_html( $label ); ?><span class="screen-reader-text"> — <?php echo esc_html( $event . ', ' . ( $tr['variant'] ?? '' ) ); ?>, детайли за трасето</span></button>
+				<button class="tsr-trk__open" type="button" aria-haspopup="dialog"><?php echo esc_html( $label ); ?><span class="screen-reader-text"> - <?php echo esc_html( $event . ', ' . ( $tr['variant'] ?? '' ) ); ?>, детайли за трасето</span></button>
 				<?php if ( '' !== $cat_label ) : ?>
 					<small><?php echo esc_html( $cat_label ); ?></small>
 				<?php endif; ?>
@@ -268,7 +268,7 @@ tsr_track_icon_defs();
 		<p class="tsr-page-hero__kicker">TrailSeries.bg</p>
 		<h1 class="tsr-page-hero__title">Трасета</h1>
 		<p class="tsr-page-hero__subtitle">
-			Всички маршрути от сериите — дистанция, денивелация и GPX за изтегляне
+			Всички маршрути от сериите - дистанция, денивелация и GPX за изтегляне
 		</p>
 	</div>
 </div>
@@ -325,7 +325,7 @@ tsr_track_icon_defs();
 	</div>
 </main>
 
-<!-- Track detail modal — populated by js/traseta-modal.js on row click
+<!-- Track detail modal - populated by js/traseta-modal.js on row click
      (design approved 2026-11-19): heading, key numbers, map + profile,
      typical finish times and finishers per year, sticky action bar. -->
 <div class="tsr-modal" id="tsr-track-modal" hidden>

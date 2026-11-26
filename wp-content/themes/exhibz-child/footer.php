@@ -25,7 +25,7 @@
 				<p class="tsr-footer__tag">Серия планинско бягане около София · от 2012 г.</p>
 				<?php // Strava club widget (owner, 2026-11-14) — third-party, loads only when scrolled near. ?>
 				<iframe class="tsr-footer__strava"
-				        title="Trail Series в Strava — последни активности на клуба"
+				        title="Trail Series в Strava - последни активности на клуба"
 				        src="https://www.strava.com/clubs/2417014/latest-rides/768ac25a32f9fc9cf0d3fdae33a41fa212eaa552?show_rides=false"
 				        width="300" height="160" loading="lazy" scrolling="no" frameborder="0" allowtransparency="true"></iframe>
 			</div>

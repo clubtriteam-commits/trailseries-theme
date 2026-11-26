@@ -321,7 +321,7 @@ function tsr_cal_card_print( array $c, bool $past ): void {
 		<div class="tsr-cal-card__body">
 			<h3 class="tsr-cal-card__title">
 				<a href="<?php echo esc_url( $c['url'] ); ?>">
-					<?php echo esc_html( $c['title'] ); ?><?php if ( $c['results'] ) : ?><span class="screen-reader-text"> — резултати</span><?php endif; ?>
+					<?php echo esc_html( $c['title'] ); ?><?php if ( $c['results'] ) : ?><span class="screen-reader-text"> - резултати</span><?php endif; ?>
 				</a>
 			</h3>
 			<p class="tsr-cal-card__meta"><?php echo esc_html( $meta ); ?></p>
@@ -627,10 +627,10 @@ function tsr_results_nav_print( array $n ): void {
 				</label>
 				<div class="tsr-rnav__steps">
 					<?php if ( $n['prev'] ) : ?>
-						<a class="tsr-rnav__step" href="<?php echo esc_url( $n['prev']['url'] ); ?>" rel="prev"><span aria-hidden="true">‹</span> <?php echo esc_html( $n['prev']['label'] ); ?><span class="screen-reader-text"> — предишно състезание</span></a>
+						<a class="tsr-rnav__step" href="<?php echo esc_url( $n['prev']['url'] ); ?>" rel="prev"><span aria-hidden="true">‹</span> <?php echo esc_html( $n['prev']['label'] ); ?><span class="screen-reader-text"> - предишно състезание</span></a>
 					<?php endif; ?>
 					<?php if ( $n['next'] ) : ?>
-						<a class="tsr-rnav__step" href="<?php echo esc_url( $n['next']['url'] ); ?>" rel="next"><?php echo esc_html( $n['next']['label'] ); ?><span class="screen-reader-text"> — следващо състезание</span> <span aria-hidden="true">›</span></a>
+						<a class="tsr-rnav__step" href="<?php echo esc_url( $n['next']['url'] ); ?>" rel="next"><?php echo esc_html( $n['next']['label'] ); ?><span class="screen-reader-text"> - следващо състезание</span> <span aria-hidden="true">›</span></a>
 					<?php endif; ?>
 				</div>
 			</div>
@@ -641,7 +641,7 @@ function tsr_results_nav_print( array $n ): void {
 							<span class="tsr-rnav__km"><?php echo esc_html( $d['label'] ); ?></span>
 						<?php endif; ?>
 						<?php foreach ( $d['links'] as $l ) : ?>
-							<a href="<?php echo esc_url( $l['url'] ); ?>"<?php echo $l['current'] ? ' aria-current="page"' : ''; ?>><?php echo esc_html( $l['text'] ); ?><?php if ( '' !== $d['label'] ) : ?><span class="screen-reader-text"> — <?php echo esc_html( $d['label'] ); ?></span><?php endif; ?></a>
+							<a href="<?php echo esc_url( $l['url'] ); ?>"<?php echo $l['current'] ? ' aria-current="page"' : ''; ?>><?php echo esc_html( $l['text'] ); ?><?php if ( '' !== $d['label'] ) : ?><span class="screen-reader-text"> - <?php echo esc_html( $d['label'] ); ?></span><?php endif; ?></a>
 						<?php endforeach; ?>
 					</li>
 				<?php endforeach; ?>
@@ -994,8 +994,8 @@ function tsr_garmin_url_clean( string $raw ): string {
 
 add_action( 'admin_menu', static function (): void {
 	add_management_page(
-		'Трасета — етикети',
-		'Трасета — етикети',
+		'Трасета - етикети',
+		'Трасета - етикети',
 		'manage_options',
 		'tsr-track-labels',
 		'tsr_track_labels_page'
@@ -1086,7 +1086,7 @@ add_action( 'template_redirect', static function (): void {
 		'SUMMARY:' . $esc( $title ),
 		'LOCATION:' . $esc( $place ),
 		'URL:' . get_permalink( $id ),
-		'DESCRIPTION:' . $esc( 'Trail Series — ' . get_permalink( $id ) ),
+		'DESCRIPTION:' . $esc( 'Trail Series - ' . get_permalink( $id ) ),
 		'END:VEVENT', 'END:VCALENDAR',
 	);
 	nocache_headers();
@@ -1114,9 +1114,9 @@ function tsr_event_text_fields(): array {
 		'_tsr_kids'          => array( 'Детско бягане', 'Кратко, напр. „1000 м · безплатно“. Празно = няма.', 0 ),
 		'_tsr_surface'       => array( 'Настилка', 'Напр. „горски пътеки и алеи“.', 0 ),
 		'_tsr_support'       => array( 'Със съдействието на', 'Напр. „Столична община – район Банкя“. Празно = не се показва.', 0 ),
-		'_tsr_getting_there' => array( 'Как да стигна — указания', 'По един ред: емоджи | заглавие | текст. Напр. „🚌 | Автобус 47 | от метростанция „Сливница“.', 4 ),
+		'_tsr_getting_there' => array( 'Как да стигна - указания', 'По един ред: емоджи | заглавие | текст. Напр. „🚌 | Автобус 47 | от метростанция „Сливница“.', 4 ),
 		'_tsr_start_photo'   => array( 'Снимка на мястото на старта (линк)', 'Линк към изображение (Медия → копирай URL).', 0 ),
-		'_tsr_directions_url' => array( 'Как да стигна — линк към картата', 'Google Maps и др. Празно = търсене по мястото на събитието.', 0 ),
+		'_tsr_directions_url' => array( 'Как да стигна - линк към картата', 'Google Maps и др. Празно = търсене по мястото на събитието.', 0 ),
 	);
 }
 
@@ -1670,23 +1670,23 @@ function tsr_track_labels_page(): void {
 		update_option( 'tsr_track_records_from', $clean_from, false );
 		echo '<div class="notice notice-success is-dismissible"><p>Етикетите са запазени.</p></div>';
 		if ( $bad_strava ) {
-			echo '<div class="notice notice-warning"><p>Тези Strava линкове не са запазени — трябва да са от strava.com (https): '
+			echo '<div class="notice notice-warning"><p>Тези Strava линкове не са запазени - трябва да са от strava.com (https): '
 				. esc_html( implode( ', ', $bad_strava ) ) . '</p></div>';
 		}
 		if ( $bad_garmin ) {
-			echo '<div class="notice notice-warning"><p>Тези Garmin линкове не са запазени — трябва да са от connect.garmin.com (https): '
+			echo '<div class="notice notice-warning"><p>Тези Garmin линкове не са запазени - трябва да са от connect.garmin.com (https): '
 				. esc_html( implode( ', ', $bad_garmin ) ) . '</p></div>';
 		}
 	}
 
-	echo '<div class="wrap"><h1>Трасета — етикети (Актуално / Легаси)</h1>';
+	echo '<div class="wrap"><h1>Трасета - етикети (Актуално / Легаси)</h1>';
 
 	if ( empty( $events ) ) {
 		echo '<p>data/tracks.json не е намерен или е празен.</p></div>';
 		return;
 	}
 
-	echo '<p>Етикетът определя подредбата на страницата „Трасета“: актуалните трасета са отгоре, легаси версиите — в свито поле отдолу. Броят обиколки се показва като значка до дистанцията, когато е повече от 1. Strava / Garmin линк: отвори трасето в Strava (Routes) или Garmin Connect (Courses), натисни „Сподели“ и постави линка тук — в прозореца на трасето се появява бутон „Strava“ / „Garmin“. Празно поле = без бутон. „Рекорди от“: от коя година трасето е същото — рекордите (KOM / QOM) на страницата на събитието се смятат само от тази година нататък. Празно = всички години.</p>';
+	echo '<p>Етикетът определя подредбата на страницата „Трасета“: актуалните трасета са отгоре, легаси версиите - в свито поле отдолу. Броят обиколки се показва като значка до дистанцията, когато е повече от 1. Strava / Garmin линк: отвори трасето в Strava (Routes) или Garmin Connect (Courses), натисни „Сподели“ и постави линка тук - в прозореца на трасето се появява бутон „Strava“ / „Garmin“. Празно поле = без бутон. „Рекорди от“: от коя година трасето е същото - рекордите (KOM / QOM) на страницата на събитието се смятат само от тази година нататък. Празно = всички години.</p>';
 	echo '<form method="post">';
 	wp_nonce_field( 'tsr_track_labels' );
 
@@ -1698,7 +1698,7 @@ function tsr_track_labels_page(): void {
 			$status = tsr_track_status( $track );
 			$laps   = tsr_track_laps( $track );
 			echo '<tr><td>' . esc_html( $track['title'] ) . '</td>';
-			echo '<td>' . ( ! empty( $track['distance_km'] ) ? esc_html( number_format_i18n( (float) $track['distance_km'], 1 ) ) . ' км' : '—' ) . '</td>';
+			echo '<td>' . ( ! empty( $track['distance_km'] ) ? esc_html( number_format_i18n( (float) $track['distance_km'], 1 ) ) . ' км' : '-' ) . '</td>';
 			echo '<td><select name="tsr_track_status[' . esc_attr( $track['slug'] ) . ']">';
 			echo '<option value="current"' . selected( $status, 'current', false ) . '>Актуално</option>';
 			echo '<option value="legacy"' . selected( $status, 'legacy', false ) . '>Легаси</option>';
@@ -1733,11 +1733,11 @@ function tsr_track_labels_page(): void {
 		$why = array(
 			'table' => 'цялото класиране е много по-бързо от другите години',
 			'pace'  => 'физически невъзможно темпо',
-			'gap'   => 'много по-бързо от второто време — провери',
+			'gap'   => 'много по-бързо от второто време - провери',
 		);
 		$seen = array();
 		echo '<h2 style="margin-top:2em">Времена, скрити от рекордите</h2>';
-		echo '<p>Рекордите се смятат автоматично. Тези класирания / времена изглеждат грешни и не се показват. Поправи класирането (линк) — рекордът се обновява сам.</p>';
+		echo '<p>Рекордите се смятат автоматично. Тези класирания / времена изглеждат грешни и не се показват. Поправи класирането (линк) - рекордът се обновява сам.</p>';
 		echo '<table class="widefat striped" style="max-width:1100px"><thead><tr><th>Трасе</th><th>Година</th><th>Пол</th><th>Време</th><th>Бегач</th><th>Защо</th></tr></thead><tbody>';
 		foreach ( $rec['dropped'] as $d ) {
 			if ( 'table' === $d['why'] ) {
@@ -1748,7 +1748,7 @@ function tsr_track_labels_page(): void {
 			}
 			echo '<tr><td>' . esc_html( $names[ $d['slug'] ] ?? $d['slug'] ) . '</td><td><a href="' . esc_url( (string) get_permalink( $d['id'] ) ) . '">' . esc_html( (string) $d['year'] ) . '</a></td>';
 			echo '<td>' . ( 'M' === $d['gender'] ? 'Мъже' : 'Жени' ) . '</td><td>' . esc_html( tsr_runner_hms( $d['s'] ) ) . '</td>';
-			echo '<td>' . esc_html( '' !== $d['name'] ? $d['name'] : '—' ) . '</td><td>' . esc_html( $why[ $d['why'] ] ?? $d['why'] ) . '</td></tr>';
+			echo '<td>' . esc_html( '' !== $d['name'] ? $d['name'] : '-' ) . '</td><td>' . esc_html( $why[ $d['why'] ] ?? $d['why'] ) . '</td></tr>';
 		}
 		echo '</tbody></table>';
 	}
@@ -2211,7 +2211,7 @@ function tsr_meta_description(): string {
 	}
 
 	if ( is_front_page() ) {
-		return $cached = 'TrailSeries.bg — 14 сезона планинско бягане около София. '
+		return $cached = 'TrailSeries.bg - 14 сезона планинско бягане около София. '
 			. 'Golyam Sechko Run, Baba Marta Run, 7 Hills Run и още 5 събития годишно '
 			. 'в 5-те планини около столицата.';
 	}
@@ -2222,21 +2222,21 @@ function tsr_meta_description(): string {
 			$title = tsr_result_event_title( $post );
 			$count = tsr_result_finisher_count( $post->ID );
 			return $cached = ( null !== $count )
-				? sprintf( '%s — пълни резултати, класиране и времена. %d финиширали.', $title, $count )
-				: sprintf( '%s — пълни резултати, класиране и времена.', $title );
+				? sprintf( '%s - пълни резултати, класиране и времена. %d финиширали.', $title, $count )
+				: sprintf( '%s - пълни резултати, класиране и времена.', $title );
 		}
 	}
 
 	if ( is_page_template( 'page-klasiraniya.php' ) ) {
 		$season = isset( $_GET['sezon'] ) ? absint( $_GET['sezon'] ) : tsr_latest_season(); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		return $cached = ( $season > 0 )
-			? sprintf( 'Ранкинг Сезон %d — точки по сезон, мъже и жени.', $season )
-			: 'Ранкинг по сезони — точки, мъже и жени.';
+			? sprintf( 'Ранкинг Сезон %d - точки по сезон, мъже и жени.', $season )
+			: 'Ранкинг по сезони - точки, мъже и жени.';
 	}
 
 	if ( is_page_template( 'page-rezultati.php' ) ) {
 		return $cached = sprintf(
-			'Всички резултати от TrailSeries — 14 сезона, %d състезания от 2012 до днес.',
+			'Всички резултати от TrailSeries - 14 сезона, %d състезания от 2012 до днес.',
 			tsr_homepage_total_races()
 		);
 	}
@@ -2250,7 +2250,7 @@ function tsr_meta_description(): string {
 	}
 
 	if ( is_page_template( 'page-partniori.php' ) ) {
-		return $cached = 'Партньорите на TrailSeries.bg — марките и хората, които подкрепят планинското бягане около София.';
+		return $cached = 'Партньорите на TrailSeries.bg - марките и хората, които подкрепят планинското бягане около София.';
 	}
 
 	if ( is_singular() ) {
@@ -2260,7 +2260,7 @@ function tsr_meta_description(): string {
 		}
 	}
 
-	return $cached = 'TrailSeries.bg — трейл сериите на София. Резултати, класирания '
+	return $cached = 'TrailSeries.bg - трейл сериите на София. Резултати, класирания '
 		. 'и календар на планинските бягания.';
 }
 
@@ -2825,3 +2825,18 @@ function tsr_url_image( string $url, string $alt, string $sizes ): string {
 	}
 	return sprintf( '<img src="%s" alt="%s" loading="lazy" decoding="async">', esc_url( $url ), esc_attr( $alt ) );
 }
+
+// ── No em dashes on the front end (owner 2026-11-26) ─────────────────────────
+//
+// The owner wants plain hyphens instead of long dashes (they read as AI
+// text). Templates already use "-"; this catches everything else on the way
+// out: post and event text from the database, result titles (stored with
+// " — ", which the result-title parsing still relies on, so the data stays),
+// plugin output and WordPress's own typography (wptexturize turns "---" into
+// &#8212;). Front-end HTML pages only; wp-admin, feeds and REST are untouched.
+add_action( 'template_redirect', static function (): void {
+	if ( is_admin() || is_feed() || wp_doing_ajax() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
+		return;
+	}
+	ob_start( static fn( string $html ): string => str_replace( array( '—', '&mdash;', '&#8212;', '&#x2014;' ), '-', $html ) );
+}, 0 );

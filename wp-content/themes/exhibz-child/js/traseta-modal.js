@@ -53,7 +53,7 @@
 		statusEl.className = 'tsr-modal__status tsr-modal__status--' + state;
 		statusEl.innerHTML = 'loading' === state
 			? '<span class="tsr-spinner" aria-hidden="true"></span> Зареждане на трасето…'
-			: 'Трасето не можа да се зареди. Провери връзката и опитай пак — или свали GPX файла директно.';
+			: 'Трасето не можа да се зареди. Провери връзката и опитай пак или свали GPX файла директно.';
 	}
 
 	var map          = null;

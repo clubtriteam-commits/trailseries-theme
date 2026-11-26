@@ -382,7 +382,7 @@ if ( ! $tsr_searching ) {
 					<?php foreach ( $tsr_choices as $tsr_choice ) : ?>
 						<li>
 							<a href="<?php echo esc_url( add_query_arg( 'runner', rawurlencode( $tsr_choice['name'] ), get_permalink() ) ); ?>"><?php echo esc_html( $tsr_choice['name'] ); ?></a>
-							<span class="tsr-runner-choices__count">— <?php echo esc_html( (string) $tsr_choice['starts'] ); ?>&nbsp;старт<?php echo 1 !== $tsr_choice['starts'] ? 'а' : ''; ?></span>
+							<span class="tsr-runner-choices__count">- <?php echo esc_html( (string) $tsr_choice['starts'] ); ?>&nbsp;старт<?php echo 1 !== $tsr_choice['starts'] ? 'а' : ''; ?></span>
 						</li>
 					<?php endforeach; ?>
 				</ul>

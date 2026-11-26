@@ -129,7 +129,7 @@ if ( false !== $cached ) {
 		<p class="tsr-page-hero__kicker">TrailSeries.bg</p>
 		<h1 class="tsr-page-hero__title">Рекорди на трасетата</h1>
 		<p class="tsr-page-hero__subtitle">
-			Най-бързи времена по трасе и дистанция — всички сезони
+			Най-бързи времена по трасе и дистанция - всички сезони
 		</p>
 	</div>
 </div>
@@ -180,7 +180,7 @@ if ( false !== $cached ) {
 										<td><?php echo esc_html( $dist_label ); ?></td>
 										<td><strong><?php echo esc_html( $rec['time_str'] ); ?></strong></td>
 										<td><?php echo esc_html( $rec['name'] ); ?></td>
-										<td><?php echo $rec['year'] > 0 ? esc_html( (string) $rec['year'] ) : '—'; ?></td>
+										<td><?php echo $rec['year'] > 0 ? esc_html( (string) $rec['year'] ) : '-'; ?></td>
 										<td>
 											<a href="<?php echo esc_url( get_permalink( $rec['post_id'] ) ); ?>">
 												виж

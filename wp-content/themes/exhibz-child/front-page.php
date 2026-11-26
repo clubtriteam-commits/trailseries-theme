@@ -256,7 +256,7 @@ get_header();
 <main id="main">
 
 <!-- ════════════════════════════════════════════════════════════════════════════
-     SECTION 1 — HERO + COUNTDOWN
+     SECTION 1 - HERO + COUNTDOWN
      ════════════════════════════════════════════════════════════════════════ -->
 <?php
 // Hero photo (owner-approved 2026-11-14): one of two, picked per page load.
@@ -355,7 +355,7 @@ $tsr_hero_uri  = get_stylesheet_directory_uri() . '/images/hero/' . $tsr_hero_pi
 </script>
 
 <!-- ════════════════════════════════════════════════════════════════════════════
-     SECTION 2 — UPCOMING EVENTS
+     SECTION 2 - UPCOMING EVENTS
      ════════════════════════════════════════════════════════════════════════ -->
 <section class="tsr-section tsr-upcoming" aria-labelledby="tsr-upcoming-title">
 	<div class="tsr-container">
@@ -384,7 +384,7 @@ $tsr_hero_uri  = get_stylesheet_directory_uri() . '/images/hero/' . $tsr_hero_pi
 </section>
 
 <!-- ════════════════════════════════════════════════════════════════════════════
-     SECTION 3 — PAST EVENTS / RESULTS
+     SECTION 3 - PAST EVENTS / RESULTS
      ════════════════════════════════════════════════════════════════════════ -->
 <section class="tsr-section tsr-past" aria-labelledby="tsr-past-title">
 	<div class="tsr-container">
@@ -409,7 +409,7 @@ $tsr_hero_uri  = get_stylesheet_directory_uri() . '/images/hero/' . $tsr_hero_pi
 							<p class="tsr-past-race__dists">
 								<?php foreach ( $tsr_pr['dists'] as $tsr_di => $tsr_d ) : ?>
 									<?php if ( $tsr_di > 0 ) : ?><span aria-hidden="true">·</span><?php endif; ?>
-									<a href="<?php echo esc_url( $tsr_d[1] ); ?>"><?php echo esc_html( $tsr_d[0] ); ?><span class="screen-reader-text"> — <?php echo esc_html( $tsr_pr['title'] ); ?></span></a>
+									<a href="<?php echo esc_url( $tsr_d[1] ); ?>"><?php echo esc_html( $tsr_d[0] ); ?><span class="screen-reader-text"> - <?php echo esc_html( $tsr_pr['title'] ); ?></span></a>
 								<?php endforeach; ?>
 							</p>
 						</div>
@@ -430,7 +430,7 @@ $tsr_hero_uri  = get_stylesheet_directory_uri() . '/images/hero/' . $tsr_hero_pi
 </section>
 
 <!-- ════════════════════════════════════════════════════════════════════════════
-     SECTION 4 — LATEST NEWS
+     SECTION 4 - LATEST NEWS
      ════════════════════════════════════════════════════════════════════════ -->
 <section class="tsr-section tsr-news" aria-labelledby="tsr-news-title">
 	<div class="tsr-container">
@@ -480,7 +480,7 @@ $tsr_hero_uri  = get_stylesheet_directory_uri() . '/images/hero/' . $tsr_hero_pi
 </section>
 
 <!-- ════════════════════════════════════════════════════════════════════════════
-     SECTION 5 — ZERO TO HERO
+     SECTION 5 - ZERO TO HERO
      ════════════════════════════════════════════════════════════════════════ -->
 <?php if ( ! empty( $tsr_zero ) ) :
 	// Cards visible per "page" on desktop — never more than the actual post
@@ -494,7 +494,7 @@ $tsr_hero_uri  = get_stylesheet_directory_uri() . '/images/hero/' . $tsr_hero_pi
 	<div class="tsr-container">
 		<h2 class="tsr-section__title" id="tsr-zero-title"><span class="tsr-zero-title__accent">Zero</span> to HERO</h2>
 
-		<!-- Single-row sliding carousel — every story is one .tsr-zero-card in
+		<!-- Single-row sliding carousel - every story is one .tsr-zero-card in
 		     .tsr-zero-track; JS measures the viewport and slides the track in
 		     real pixels so exactly N full cards are always on one row (never a
 		     lone card wrapping to a second row). -->
@@ -565,7 +565,7 @@ $tsr_hero_uri  = get_stylesheet_directory_uri() . '/images/hero/' . $tsr_hero_pi
 	var stopped   = false; // set forever on first manual interaction
 
 	// ── Measure + size: exactly N full cards visible, never a clipped Nth
-	//    card — recomputed on load and on resize (debounced) ─────────────
+	//    card - recomputed on load and on resize (debounced) ─────────────
 	function layout() {
 		var cs = getComputedStyle( track );
 		gapPx  = parseFloat( cs.columnGap || cs.gap ) || gapPx;
@@ -679,7 +679,7 @@ $tsr_hero_uri  = get_stylesheet_directory_uri() . '/images/hero/' . $tsr_hero_pi
 <?php endif; ?>
 
 <!-- ════════════════════════════════════════════════════════════════════════════
-     SECTION 6 — MAP: ТРАСЕТАТА (redesign 2026-11-14: dark basemap, numbered
+     SECTION 6 - MAP: ТРАСЕТАТА (redesign 2026-11-14: dark basemap, numbered
      pins, list beside the map, zoomed to Sofia; Pirin behind a button)
      ════════════════════════════════════════════════════════════════════════ -->
 <?php
@@ -824,7 +824,7 @@ foreach ( $tsr_map_groups as $tsr_gi => $tsr_g ) {
 		} );
 
 		var showSofia = function () {
-			// Whole zoom levels only — fractional zoom scales the tiles and leaves
+			// Whole zoom levels only - fractional zoom scales the tiles and leaves
 			// faint seams. Zoom 11 when the races fit at it, else 10.
 			map.fitBounds( sofia, { padding: [ 24, 24 ], maxZoom: 12 } );
 			if ( map.getZoom() < 11 && map.getBoundsZoom( sofia, false, L.point( 8, 8 ) ) >= 11 ) {
@@ -865,7 +865,7 @@ foreach ( $tsr_map_groups as $tsr_gi => $tsr_g ) {
 	}
 
 	// Audit M19: Leaflet + tiles load only when the map nears the viewport
-	// (js/tsr-leaflet.js, deferred — hence the DOMContentLoaded wait).
+	// (js/tsr-leaflet.js, deferred - hence the DOMContentLoaded wait).
 	function start() {
 		if ( window.tsrLeafletWhenVisible ) {
 			window.tsrLeafletWhenVisible( document.getElementById( 'tsr-map' ), initTsrMap );
@@ -880,7 +880,7 @@ foreach ( $tsr_map_groups as $tsr_gi => $tsr_g ) {
 </script>
 
 <!-- ════════════════════════════════════════════════════════════════════════════
-     SECTION 7 — ПАРТНЬОРИ
+     SECTION 7 - ПАРТНЬОРИ
      ════════════════════════════════════════════════════════════════════════ -->
 <?php if ( ! empty( $tsr_partners ) ) :
 	$tsr_ph_colors = array( '#00aadd', '#0a1628', '#e05c1e', '#0088bb', '#0d2040' );
@@ -927,7 +927,7 @@ foreach ( $tsr_map_groups as $tsr_gi => $tsr_g ) {
 <?php endif; ?>
 
 <!-- ════════════════════════════════════════════════════════════════════════════
-     SECTION 8 — QUICK STATS
+     SECTION 8 - QUICK STATS
      ════════════════════════════════════════════════════════════════════════ -->
 <section class="tsr-stats" aria-label="Статистика на сезоните">
 	<div class="tsr-container">
@@ -965,7 +965,7 @@ foreach ( $tsr_map_groups as $tsr_gi => $tsr_g ) {
 
 			<div class="tsr-stat">
 				<div class="tsr-stat__num">
-					<?php echo esc_html( $tsr_total_races > 0 ? $tsr_total_races : '—' ); ?>
+					<?php echo esc_html( $tsr_total_races > 0 ? $tsr_total_races : '-' ); ?>
 				</div>
 				<div class="tsr-stat__label">класирания</div>
 			</div>

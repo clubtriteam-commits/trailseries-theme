@@ -228,7 +228,7 @@ $tsr_dist_rows = static function ( array $posts ) use ( $tsr_rindex ): array {
 		<p class="tsr-page-hero__kicker">TrailSeries.bg</p>
 		<h1 class="tsr-page-hero__title">Резултати</h1>
 		<p class="tsr-page-hero__subtitle">
-			Всички резултати от сезоните — по година и дистанция
+			Всички резултати от сезоните - по година и дистанция
 		</p>
 	</div>
 </div>
@@ -310,7 +310,7 @@ $tsr_dist_rows = static function ( array $posts ) use ( $tsr_rindex ): array {
 										<?php endif; ?>
 										<?php foreach ( $row['links'] as $link ) : ?>
 											<?php $tsr_short = 'Мъже' === $link['text'] ? 'М' : ( 'Жени' === $link['text'] ? 'Ж' : $link['text'] ); ?>
-											<a href="<?php echo esc_url( $link['url'] ); ?>"><?php echo esc_html( $tsr_short ); ?><span class="screen-reader-text"> — <?php echo esc_html( trim( $row['label'] . ' ' . $link['text'] . ' ' . $event_name ) ); ?></span></a>
+											<a href="<?php echo esc_url( $link['url'] ); ?>"><?php echo esc_html( $tsr_short ); ?><span class="screen-reader-text"> - <?php echo esc_html( trim( $row['label'] . ' ' . $link['text'] . ' ' . $event_name ) ); ?></span></a>
 										<?php endforeach; ?>
 									</li>
 								<?php endforeach; ?>

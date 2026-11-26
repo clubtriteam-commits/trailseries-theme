@@ -230,14 +230,14 @@ function tsr_runner_overview_print( string $index_url ): void {
 			<div>
 				<p class="tsr-rs-hero__k">Бегаческа статистика</p>
 				<h1 class="tsr-rs-hero__title">Намери своите резултати</h1>
-				<p class="tsr-rs-hero__sub">Всеки старт, всяко време и всяко класиране в Trail Series от <?php echo esc_html( (string) $first ); ?> г. насам — на една страница.</p>
+				<p class="tsr-rs-hero__sub">Всеки старт, всяко време и всяко класиране в Trail Series от <?php echo esc_html( (string) $first ); ?> г. насам - на една страница.</p>
 				<form class="tsr-runner-search tsr-rs-box" method="get" action="<?php echo esc_url( $page ); ?>" role="search" data-tsr-runner-search data-index="<?php echo esc_url( $index_url ); ?>">
 					<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
 					<label class="screen-reader-text" for="tsr-runner-name">Имена на бегача</label>
 					<input id="tsr-runner-name" type="search" name="runner" placeholder="Име и фамилия" autocomplete="off" autocorrect="off" autocapitalize="none" enterkeyhint="search" spellcheck="false">
 					<button type="submit">Търси</button>
 				</form>
-				<p class="tsr-rs-hero__hint">Името както е в протокола — на кирилица или латиница. Подсказките излизат още докато пишеш.</p>
+				<p class="tsr-rs-hero__hint">Името както е в протокола - на кирилица или латиница. Подсказките излизат още докато пишеш.</p>
 			</div>
 			<div class="tsr-rs-hero__ph">
 				<img src="<?php echo esc_url( $img ); ?>" alt="Бегач на The Cactus Run 2024 над Панчарево" width="1600" height="1066" fetchpriority="high">
@@ -254,7 +254,7 @@ function tsr_runner_overview_print( string $index_url ): void {
 			<div>
 				<h2 class="tsr-rs-h2">Какво ще видиш</h2>
 				<ul class="tsr-rs-steps">
-					<li><i aria-hidden="true">📅</i><div><b>Всички стартове по сезони</b><span>Кога, къде, коя дистанция — с линк към пълното класиране.</span></div></li>
+					<li><i aria-hidden="true">📅</i><div><b>Всички стартове по сезони</b><span>Кога, къде, коя дистанция - с линк към пълното класиране.</span></div></li>
 					<li><i aria-hidden="true">⏱️</i><div><b>Лични рекорди по трасе</b><span>Най-доброто ти време на всяко трасе и колко си напреднал.</span></div></li>
 					<li><i aria-hidden="true">🏅</i><div><b>Километри и класирания</b><span>Общо пробягани километри, подиуми и най-добро място.</span></div></li>
 				</ul>
@@ -285,7 +285,7 @@ function tsr_runner_overview_print( string $index_url ): void {
 			</div>
 			<div class="tsr-rs-charts">
 				<figure class="tsr-rs-ch">
-					<figcaption><h3>Бегачи по години</h3><p>Различни бегачи с поне един старт през сезона<?php echo isset( $o['per_year'][ $now ] ) ? ' · ' . esc_html( (string) $now ) . ' — до момента' : ''; ?></p></figcaption>
+					<figcaption><h3>Бегачи по години</h3><p>Различни бегачи с поне един старт през сезона<?php echo isset( $o['per_year'][ $now ] ) ? ' · ' . esc_html( (string) $now ) . ' - до момента' : ''; ?></p></figcaption>
 					<div class="tsr-rs-cols" role="img" aria-label="<?php echo esc_attr( implode( ', ', array_map( static fn( $y, $v ) => $y . ': ' . $v, array_keys( $o['per_year'] ), $o['per_year'] ) ) ); ?>">
 						<?php foreach ( $o['per_year'] as $y => $v ) : ?>
 							<?php
@@ -311,7 +311,7 @@ function tsr_runner_overview_print( string $index_url ): void {
 						<?php endforeach; ?>
 					</div>
 					<?php if ( $o['buckets']['50+'] > 0 ) : ?>
-						<p class="tsr-rs-foot">Повечето идват веднъж — а <?php echo esc_html( (string) $o['buckets']['50+'] ); ?> души имат над 50 старта.</p>
+						<p class="tsr-rs-foot">Повечето идват веднъж - а <?php echo esc_html( (string) $o['buckets']['50+'] ); ?> души имат над 50 старта.</p>
 					<?php endif; ?>
 				</figure>
 			</div>
@@ -322,7 +322,7 @@ function tsr_runner_overview_print( string $index_url ): void {
 		<section class="tsr-rs-sec">
 			<div class="tsr-container">
 				<h2 class="tsr-rs-h2">Клуб 50+</h2>
-				<p class="tsr-rs-lead">Бегачите с най-много стартове в Trail Series — натисни за профила</p>
+				<p class="tsr-rs-lead">Бегачите с най-много стартове в Trail Series - натисни за профила</p>
 				<ol class="tsr-rs-club">
 					<?php foreach ( $o['club'] as $p ) : ?>
 						<li><a href="<?php echo esc_url( add_query_arg( 'runner', rawurlencode( $p[0] ), $page ) ); ?>"><span><?php echo esc_html( $p[0] ); ?></span><b><?php echo esc_html( (string) $p[1] ); ?> старта</b></a></li>
@@ -632,11 +632,11 @@ function tsr_runner_profile_print( string $name, array $rows ): void {
 			$what = '<b>' . esc_html( $last['event'] . ( $last['km'] > 0 ? ' ' . tsr_runner_km( $last['km'] ) : '' ) ) . '</b> (' . (int) $last['year'] . ')';
 			$cats = array( 'short' => 'къса', 'medium' => 'средна', 'long' => 'дълга' );
 			if ( 1 === $starts && $last['fin'] && null !== $last['pct'] ) {
-				echo 'Първи старт в Trail Series: ' . $what . ' — място ' . (int) $last['place'] . ' от ' . (int) $last['n'] . '.'; // phpcs:ignore WordPress.Security.EscapeOutput -- parts escaped above.
+				echo 'Първи старт в Trail Series: ' . $what . ' - място ' . (int) $last['place'] . ' от ' . (int) $last['n'] . '.'; // phpcs:ignore WordPress.Security.EscapeOutput -- parts escaped above.
 			} elseif ( $last['fin'] && null !== $last['pct'] && ! $last['odd'] && count( $same ) >= 3 && $last['pct'] === $top && isset( $cats[ $last['cat'] ] ) ) {
-				echo 'На ' . $what . ' изпревари <b>' . (int) $last['pct'] . '%</b> от финиширалите — най-доброто представяне на ' . esc_html( $cats[ $last['cat'] ] ) . ' дистанция от ' . count( $same ) . ' старта.'; // phpcs:ignore WordPress.Security.EscapeOutput
+				echo 'На ' . $what . ' изпревари <b>' . (int) $last['pct'] . '%</b> от финиширалите - най-доброто представяне на ' . esc_html( $cats[ $last['cat'] ] ) . ' дистанция от ' . count( $same ) . ' старта.'; // phpcs:ignore WordPress.Security.EscapeOutput
 			} elseif ( $last['fin'] && null !== $last['pct'] ) {
-				echo 'Последен старт: ' . $what . ' — място ' . (int) $last['place'] . ' от ' . (int) $last['n'] . ', пред ' . (int) $last['pct'] . '% от финиширалите.'; // phpcs:ignore WordPress.Security.EscapeOutput
+				echo 'Последен старт: ' . $what . ' - място ' . (int) $last['place'] . ' от ' . (int) $last['n'] . ', пред ' . (int) $last['pct'] . '% от финиширалите.'; // phpcs:ignore WordPress.Security.EscapeOutput
 			} else {
 				echo 'Последен старт: ' . $what . '.'; // phpcs:ignore WordPress.Security.EscapeOutput
 			}
@@ -648,7 +648,7 @@ function tsr_runner_profile_print( string $name, array $rows ): void {
 			$kpis = array(
 				array( (string) $starts, 1 === $starts ? 'старт' : 'старта', tsr_runner_count( count( $fins ), 'финиш', 'финиша' ) . ' (' . (int) round( 100 * count( $fins ) / $starts ) . '%)' ),
 				array( tsr_runner_num( $km ), 'км в състезания', $up > 0 ? 'по измерените трасета' : 'по дистанциите в протоколите' ),
-				array( $up > 0 ? tsr_runner_num( $up ) : '—', 'м изкачване', $up >= 8849 ? str_replace( '.', ',', (string) ( floor( $up / 884.9 ) / 10 ) ) . ' × Еверест' : 'където има измерено трасе' ),
+				array( $up > 0 ? tsr_runner_num( $up ) : '-', 'м изкачване', $up >= 8849 ? str_replace( '.', ',', (string) ( floor( $up / 884.9 ) / 10 ) ) . ' × Еверест' : 'където има измерено трасе' ),
 				array(
 					(string) count( $podium ),
 					1 === count( $podium ) ? 'подиум' : 'подиума',
@@ -656,8 +656,8 @@ function tsr_runner_profile_print( string $name, array $rows ): void {
 						? '🥇 ' . count( array_filter( $podium, static fn( $r ) => 1 === $r['place'] ) ) . ' · 🥈 ' . count( array_filter( $podium, static fn( $r ) => 2 === $r['place'] ) ) . ' · 🥉 ' . count( array_filter( $podium, static fn( $r ) => 3 === $r['place'] ) )
 						: ( null !== $best ? 'най-близо: място ' . $best['place'] : '' ),
 				),
-				array( null !== $best ? (string) $best['place'] : '—', 'най-добро място', null !== $best ? $best['event'] . ' ' . $best['year'] : '' ),
-				array( null !== $avg_pct ? round( $avg_pct ) . '%' : '—', 'среден процентил', 'изпреварени финиширали' ),
+				array( null !== $best ? (string) $best['place'] : '-', 'най-добро място', null !== $best ? $best['event'] . ' ' . $best['year'] : '' ),
+				array( null !== $avg_pct ? round( $avg_pct ) . '%' : '-', 'среден процентил', 'изпреварени финиширали' ),
 			);
 			foreach ( $kpis as $k ) {
 				printf( '<div class="tsr-rp-kpi"><div class="tsr-rp-kpi__n">%s</div><div class="tsr-rp-kpi__l">%s</div><div class="tsr-rp-kpi__s">%s</div></div>', esc_html( $k[0] ), esc_html( $k[1] ), esc_html( $k[2] ) );
@@ -726,7 +726,7 @@ function tsr_runner_profile_print( string $name, array $rows ): void {
 					<?php
 					$there = array_values( array_filter( $rows, static fn( array $r ): bool => $r['event'] === $next['event'] ) );
 					if ( array() === $there ) {
-						echo 'Още не си го бягал — добра възможност за нова значка.';
+						echo 'Още не си го бягал - добра възможност за нова значка.';
 					} else {
 						$ok = array_values( array_filter( $there, static fn( array $r ): bool => $r['fin'] && null !== $r['sec'] && ! $r['odd'] ) );
 						usort( $ok, static fn( array $a, array $b ): int => $a['sec'] <=> $b['sec'] );
@@ -948,7 +948,7 @@ function tsr_runner_profile_print( string $name, array $rows ): void {
 								<?php if ( $r['odd'] ) : ?><span class="tsr-rp-tag tsr-rp-tag--warn" title="Времето не отговаря на дистанцията в протокола">скъсено трасе?</span><?php endif; ?>
 							</div>
 							<div class="tsr-rp-run__t"><?php echo esc_html( null !== $r['sec'] ? tsr_runner_hms( $r['sec'] ) : $r['status'] ); ?></div>
-							<div class="tsr-rp-run__k"><?php echo esc_html( ( $r['km'] > 0 ? tsr_runner_km( $r['km'] ) : 'дистанция —' ) . ( null !== $r['up'] ? ' · ' . $r['up'] . ' м D+' : '' ) ); ?></div>
+							<div class="tsr-rp-run__k"><?php echo esc_html( ( $r['km'] > 0 ? tsr_runner_km( $r['km'] ) : 'дистанция -' ) . ( null !== $r['up'] ? ' · ' . $r['up'] . ' м D+' : '' ) ); ?></div>
 							<div class="tsr-rp-run__p"><?php echo esc_html( ( $r['fin'] && null !== $r['place'] ) ? 'място ' . $r['place'] . ' от ' . $r['n'] : '' ); ?></div>
 							<?php if ( null !== $r['pct'] ) : ?>
 								<div class="tsr-rp-bar" role="img" aria-label="<?php echo esc_attr( 'Пред ' . $r['pct'] . '% от финиширалите' ); ?>"><i style="width:<?php echo (int) max( 2, $r['pct'] ); ?>%"></i></div>

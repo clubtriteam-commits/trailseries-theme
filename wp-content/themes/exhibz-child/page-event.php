@@ -276,7 +276,7 @@ get_header();
 										<td>
 											<a class="tsr-compact-table__link"
 											   href="<?php echo esc_url( $tsr_rec['url'] ); ?>">
-												<?php echo $tsr_rec['year'] > 0 ? esc_html( (string) $tsr_rec['year'] ) : '—'; ?>
+												<?php echo $tsr_rec['year'] > 0 ? esc_html( (string) $tsr_rec['year'] ) : '-'; ?>
 											</a>
 										</td>
 									</tr>
@@ -297,7 +297,7 @@ get_header();
 					<?php foreach ( $tsr_editions as $tsr_yr => $tsr_eds ) : ?>
 						<div class="tsr-edition-item <?php echo count( $tsr_eds ) > 1 ? 'tsr-edition-item--multi' : ''; ?>">
 							<span class="tsr-edition-item__year">
-								<?php echo $tsr_yr > 0 ? esc_html( (string) $tsr_yr ) : '—'; ?>
+								<?php echo $tsr_yr > 0 ? esc_html( (string) $tsr_yr ) : '-'; ?>
 							</span>
 							<div class="tsr-edition-item__links">
 								<?php foreach ( $tsr_eds as $tsr_ed ) : ?>

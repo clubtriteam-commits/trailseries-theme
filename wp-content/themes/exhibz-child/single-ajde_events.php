@@ -291,7 +291,7 @@ while ( have_posts() ) :
 										<?php echo tsr_track_spark( $tsr_prof ); // phpcs:ignore WordPress.Security.EscapeOutput -- numeric SVG. ?>
 										<p class="tsr-ev__d-foot">
 											<?php if ( $tsr_laps > 1 ) : ?><span class="tsr-ev__laps"><?php echo esc_html( $tsr_laps . ' обиколки' ); ?></span><?php endif; ?>
-											<a class="tsr-ev__link" href="<?php echo esc_url( home_url( '/traseta/#t-' . $tsr_tr['slug'] ) ); ?>">Карта и профил<span class="screen-reader-text"> — <?php echo esc_html( $tsr_km_label( $tsr_tr ) ); ?></span> ›</a>
+											<a class="tsr-ev__link" href="<?php echo esc_url( home_url( '/traseta/#t-' . $tsr_tr['slug'] ) ); ?>">Карта и профил<span class="screen-reader-text"> - <?php echo esc_html( $tsr_km_label( $tsr_tr ) ); ?></span> ›</a>
 										</p>
 									</article>
 								<?php endforeach; ?>
@@ -427,7 +427,7 @@ while ( have_posts() ) :
 									$tsr_pace = (int) round( $tsr_r['s'] / $tsr_eff );
 									?>
 									<div class="tsr-ev__rec-row">
-										<span class="tsr-ev__kom" title="<?php echo esc_attr( 'M' === $tsr_g ? 'King of the Mountain — рекорд при мъжете' : 'Queen of the Mountain — рекорд при жените' ); ?>">
+										<span class="tsr-ev__kom" title="<?php echo esc_attr( 'M' === $tsr_g ? 'King of the Mountain - рекорд при мъжете' : 'Queen of the Mountain - рекорд при жените' ); ?>">
 											<svg viewBox="0 0 24 18" aria-hidden="true" focusable="false"><path d="M2 5l5 4 5-8 5 8 5-4-2 11H4z" fill="currentColor"/><circle cx="2" cy="4" r="1.8" fill="currentColor"/><circle cx="12" cy="1.8" r="1.8" fill="currentColor"/><circle cx="22" cy="4" r="1.8" fill="currentColor"/></svg>
 											<b><?php echo esc_html( $tsr_badge ); ?></b>
 										</span>
@@ -440,7 +440,7 @@ while ( have_posts() ) :
 							</article>
 						<?php endforeach; ?>
 					</div>
-					<p class="tsr-ev__note">Рекордите се смятат автоматично от резултатите — само за сегашните трасета. Невъзможни времена (грешка в класирането) не се показват. <a class="tsr-ev__link" href="<?php echo esc_url( add_query_arg( 'sabitie', sanitize_title( $tsr_race ), home_url( '/event/' ) ) ); ?>">Цялата история на състезанието ›</a></p>
+					<p class="tsr-ev__note">Рекордите се смятат автоматично от резултатите - само за сегашните трасета. Невъзможни времена (грешка в класирането) не се показват. <a class="tsr-ev__link" href="<?php echo esc_url( add_query_arg( 'sabitie', sanitize_title( $tsr_race ), home_url( '/event/' ) ) ); ?>">Цялата история на състезанието ›</a></p>
 				</section>
 			<?php endif; ?>
 
