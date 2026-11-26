@@ -3289,7 +3289,7 @@ a.tsr-partner-card:hover {
 .tsr-podium__pts {
 	grid-area:     pts;
 	font-weight:   700;
-	color:         var(--tsr-blue-dk);
+	color:         var(--tsr-blue);
 }
 
 .tsr-podium__meta {
