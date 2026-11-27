@@ -29,7 +29,7 @@ final class TSR_Runner_Review {
 
 	private const SLUG      = 'tsr-runner-names';
 	private const ACTION    = 'tsr_runner_names';
-	private const CACHE     = 'tsr_runner_review_v1';
+	private const CACHE     = 'tsr_runner_review_v2';
 	private const DISMISSED = 'tsr_runner_review_dismissed'; // "a\nb" keys of pairs marked different
 	private const LOG       = 'tsr_runner_review_log';
 	private const PER_PAGE  = 20;
@@ -272,9 +272,14 @@ final class TSR_Runner_Review {
 					}
 					$diff = 0;
 					foreach ( $wa as $j => $x ) {
-						if ( $x !== $wb[ $j ] ) {
-							$diff += ( strlen( $x ) >= 4 && self::one_edit( $x, $wb[ $j ] ) ) ? 1 : 99;
+						$y = $wb[ $j ];
+						if ( $x === $y ) {
+							continue;
 						}
+						// Петров / Петрова, Ковачки / Ковачка: a man and a woman of one family.
+						$fem   = $x . 'a' === $y || $y . 'a' === $x
+							|| ( strlen( $x ) === strlen( $y ) && substr( $x, 0, -1 ) === substr( $y, 0, -1 ) && in_array( substr( $x, -1 ) . substr( $y, -1 ), array( 'ia', 'ai' ), true ) );
+						$diff += ( ! $fem && strlen( $x ) >= 4 && self::one_edit( $x, $y ) ) ? 1 : 99;
 					}
 					if ( 1 !== $diff ) {
 						continue;
