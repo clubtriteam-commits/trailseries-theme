@@ -8385,4 +8385,24 @@ h1, h2, h3, h4, h5, h6 {
 	.tsr-ach__goals {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 	}
+
+	/* groups side by side, each as wide as its medals */
+	.tsr-ach__groups {
+		display:   flex;
+		flex-wrap: wrap;
+		gap:       1.1rem 1.75rem;
+	}
+
+	.tsr-ach__grp {
+		flex: 0 1 auto;
+	}
+
+	.tsr-ach__medals {
+		display:   flex;
+		flex-wrap: wrap;
+	}
+
+	.tsr-ach__medals li {
+		width: 150px;
+	}
 }
