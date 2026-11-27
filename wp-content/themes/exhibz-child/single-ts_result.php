@@ -225,8 +225,7 @@ while ( have_posts() ) :
 				<div class="tsr-rh__tools" data-tsr-results-find hidden>
 					<label class="tsr-rh__find" for="tsr-rh-q">
 						<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-						<span class="screen-reader-text">Търси в резултатите</span>
-						<input id="tsr-rh-q" type="search" placeholder="Намери себе си: име или отбор" autocomplete="off" enterkeyhint="search">
+						<input id="tsr-rh-q" aria-label="Търси в резултатите" type="search" placeholder="Намери себе си: име или отбор" autocomplete="off" enterkeyhint="search">
 					</label>
 					<?php if ( $tsr_is_hub ) : ?>
 						<div class="tsr-rh__btns">
