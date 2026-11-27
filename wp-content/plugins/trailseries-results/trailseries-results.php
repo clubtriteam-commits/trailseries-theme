@@ -48,6 +48,8 @@ if ( is_admin() ) {
 	require TSR_PLUGIN_DIR . 'includes/class-upload-match.php';
 	require TSR_PLUGIN_DIR . 'includes/class-admin-upload.php';
 	TSR_Admin_Upload::register();
+	require TSR_PLUGIN_DIR . 'includes/class-runner-review.php';
+	TSR_Runner_Review::register();
 }
 
 add_action( 'init', static function (): void {

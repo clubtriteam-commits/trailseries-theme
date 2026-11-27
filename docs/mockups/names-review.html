@@ -1,0 +1,252 @@
+<title>Имена на бегачи</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="robots" content="noindex">
+<style>
+/* Layout: a WordPress admin screen (Tools → Имена на бегачи). Grey admin ground, white boxes, WP blue buttons. Light only, like wp-admin. */
+:root{
+  --bg:#f0f0f1;--box:#fff;--line:#dcdcde;--text:#1d2327;--muted:#50575e;--wp:#2271b1;--wp-dk:#135e96;
+  --ok:#00703c;--ok-bg:#edfaef;--warn:#8a4b00;--warn-bg:#fcf9e8;--bad:#b32d2e;--bad-bg:#fcf0f1;
+  --note-bg:#fff7ed;--note-bd:#fed7aa;--note-fg:#7c2d12;--bar:#1d2327;
+  --f:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Oxygen-Sans,Ubuntu,Cantarell,"Helvetica Neue",sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:400 14px/1.5 var(--f)}
+.mock-note{background:var(--note-bg);border-bottom:1px solid var(--note-bd);color:var(--note-fg);font-size:13px;padding-block:8px;text-align:center;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.adminbar{background:var(--bar);color:#c3c4c7;font-size:13px;padding-block:6px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1100px;margin:0 auto;padding-block:20px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font-size:23px;font-weight:400;margin:0 0 4px}
+.lead{margin:0 0 16px;color:var(--muted);max-width:80ch}
+.num{font-variant-numeric:tabular-nums}
+
+.tabs{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid #c3c4c7;margin-bottom:16px}
+.tab{padding:8px 14px;border:1px solid #c3c4c7;border-bottom:0;background:#dcdcde;color:var(--text);font-weight:600;font-size:14px;margin-bottom:-1px;border-radius:2px 2px 0 0}
+.tab.on{background:var(--bg)}
+.tab span{display:inline-block;min-width:22px;padding:0 6px;margin-left:6px;border-radius:9px;background:#d63638;color:#fff;font-size:11px;line-height:18px;text-align:center}
+.tab.on span{background:var(--wp)}
+.tab .z{background:#8c8f94}
+
+.sect{margin:28px 0 8px;display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.sect h2{font-size:18px;font-weight:600;margin:0}
+.sect p{margin:4px 0 0;color:var(--muted);max-width:80ch}
+.tag{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+
+.box{background:var(--box);border:1px solid var(--line);box-shadow:0 1px 1px rgba(0,0,0,.04);margin-bottom:12px}
+.btn{display:inline-flex;align-items:center;min-height:32px;padding:0 12px;border:1px solid var(--wp);border-radius:3px;background:#f6f7f7;color:var(--wp);font:400 13px var(--f);cursor:pointer;white-space:nowrap}
+.btn.primary{background:var(--wp);color:#fff}
+.btn.danger{border-color:var(--bad);color:var(--bad)}
+.btn.link{border-color:transparent;background:none;color:var(--muted);text-decoration:underline}
+.btn:focus-visible{outline:2px solid var(--wp);outline-offset:2px}
+
+/* mixed letters */
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:8px 10px;border-top:1px solid #f0f0f1;vertical-align:middle}
+thead th{border-top:0;border-bottom:1px solid var(--line);font-weight:600;font-size:13px}
+.scroll{overflow-x:auto}
+.bad-l{background:#ffd6d6;color:var(--bad);font-weight:700;border-radius:2px;padding:0 1px}
+.arrow{color:var(--muted)}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px;border-top:1px solid var(--line);background:#f6f7f7}
+.foot p{margin:0;color:var(--muted);font-size:13px}
+
+/* groups */
+.grp{padding:14px}
+.grp__why{display:flex;gap:8px;align-items:flex-start;margin:0 0 10px;padding:8px 10px;border-left:4px solid #dba617;background:var(--warn-bg);font-size:13px}
+.grp__why.age{border-left-color:#d63638;background:var(--bad-bg)}
+.sp{display:grid;grid-template-columns:auto minmax(0,1.4fr) auto minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:6px 0;border-top:1px solid #f0f0f1}
+.sp:first-of-type{border-top:0}
+.sp input{margin:0;width:16px;height:16px}
+.sp b{font-weight:600;overflow-wrap:anywhere}
+.sp .m{color:var(--muted);font-size:13px}
+.sp .show{font-size:12px;color:var(--ok);font-weight:600}
+.grp__act{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.grp__act label{font-size:13px;color:var(--muted)}
+.grp__act select{min-height:32px;border:1px solid #8c8f94;border-radius:3px;font:13px var(--f);padding:0 8px;max-width:100%}
+
+/* pairs */
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.1fr) auto;gap:10px 16px;align-items:center;padding:12px 14px;border-top:1px solid #f0f0f1}
+.pair:first-child{border-top:0}
+.pair__n b{display:block;font-weight:600;overflow-wrap:anywhere}
+.pair__n b mark{background:#ffd6d6;color:var(--bad);padding:0 1px;border-radius:2px}
+.pair__n span{color:var(--muted);font-size:13px}
+.hints{display:flex;flex-wrap:wrap;gap:4px}
+.h{display:inline-block;padding:1px 8px;border-radius:9px;font-size:12px;font-weight:600}
+.h.y{background:var(--ok-bg);color:var(--ok)}
+.h.n{background:var(--bad-bg);color:var(--bad)}
+.h.o{background:#f0f0f1;color:var(--muted)}
+.pair__a{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.score{display:inline-block;min-width:44px;text-align:center;font-weight:700;border-radius:3px;padding:2px 6px;font-size:12px}
+.s-hi{background:var(--ok-bg);color:var(--ok)}.s-mid{background:var(--warn-bg);color:var(--warn)}.s-lo{background:var(--bad-bg);color:var(--bad)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);background:#f6f7f7;font-size:13px}
+.filters select{min-height:30px;border:1px solid #8c8f94;border-radius:3px;font:13px var(--f)}
+
+/* how it works */
+.how{background:var(--note-bg);border:1px solid var(--note-bd);padding:14px 16px;margin-top:28px}
+.how h2{font-size:16px;margin:0 0 6px;color:var(--note-fg)}
+.how ul,.how ol{margin:4px 0 12px;padding-left:20px}
+.how li{margin:4px 0;max-width:85ch}
+
+@media (max-width:720px){
+  .sp{grid-template-columns:auto minmax(0,1fr) auto}
+  .sp .m:nth-of-type(2){grid-column:2/-1}
+  .pair{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .hints{grid-column:1/-1}
+  .pair__a{grid-column:1/-1;justify-content:flex-start}
+}
+</style>
+
+<div class="mock-note">Мокъп. Примерите са реални имена от проверката на staging, бутоните не правят нищо.</div>
+<div class="adminbar">TrailSeries.bg · Табло · Инструменти → <b style="color:#fff">Имена на бегачи</b></div>
+
+<div class="wrap">
+  <h1>Имена на бегачи</h1>
+  <p class="lead">Тук се решава кои изписвания са един и същи човек. Протоколите не се променят: записва се само кое име под кое се показва в профила, класиранията и търсачката. Всяко решение може да се отмени от „Решени“.</p>
+
+  <nav class="tabs" aria-label="Раздели">
+    <span class="tab on">Смесени букви<span>19</span></span>
+    <span class="tab">Оставени отделно<span>117</span></span>
+    <span class="tab">С една буква разлика<span>377</span></span>
+    <span class="tab">Решени<span class="z">0</span></span>
+  </nav>
+
+  <!-- ── 1. Mixed letters ── -->
+  <div class="sect">
+    <div>
+      <span class="tag">Раздел 1</span>
+      <h2>Смесени букви</h2>
+      <p>Латинска буква в кирилско име или обратното. Изглеждат еднакво, но търсачката и сортирането ги броят за различни. Поправката е сигурна и се прави с един бутон.</p>
+    </div>
+  </div>
+  <div class="box">
+    <div class="scroll">
+    <table class="num">
+      <thead><tr><th scope="col">Сега</th><th scope="col" aria-hidden="true"></th><th scope="col">Ще се показва като</th><th scope="col">Старта</th></tr></thead>
+      <tbody>
+        <tr><td><span class="bad-l">Е</span>katerina Mozheyko</td><td class="arrow">→</td><td>Ekaterina Mozheyko</td><td>38</td></tr>
+        <tr><td>Korneli<span class="bad-l">а</span> Veneva</td><td class="arrow">→</td><td>Kornelia Veneva</td><td>2</td></tr>
+        <tr><td>Р<span class="bad-l">a</span>я Стоянов<span class="bad-l">a</span></td><td class="arrow">→</td><td>Рая Стоянова</td><td>2</td></tr>
+        <tr><td>Ге<span class="bad-l">o</span>рги Стефанов</td><td class="arrow">→</td><td>Георги Стефанов</td><td>2</td></tr>
+        <tr><td>Ч<span class="bad-l">a</span>вдар Цочев</td><td class="arrow">→</td><td>Чавдар Цочев</td><td>1</td></tr>
+        <tr><td><span class="bad-l">А</span>nna <span class="bad-l">А</span>tanasova</td><td class="arrow">→</td><td>Anna Atanasova</td><td>1</td></tr>
+        <tr><td>Vladimir <span class="bad-l">Г</span>e<span class="bad-l">o</span>rgiev</td><td class="arrow">→</td><td>Vladimir Georgiev</td><td>1</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="foot"><p>…и още 12. Буквата се сменя към азбуката, в която е останалата част от думата.</p><button class="btn primary" type="button">Поправи всички 19</button></div>
+  </div>
+
+  <!-- ── 2. Kept apart by the automatic merge ── -->
+  <div class="sect">
+    <div>
+      <span class="tag">Раздел 2</span>
+      <h2>Оставени отделно</h2>
+      <p>Еднакви имена на кирилица и латиница, които системата не е обединила, защото нещо в данните подсказва, че може да са двама души. Отметни кои изписвания са един човек.</p>
+    </div>
+  </div>
+
+  <div class="box grp">
+    <p class="grp__why"><span aria-hidden="true">⚠</span><span><b>Двама с това име в едно състезание.</b> В един протокол има два различни резултата „Мартин Кръстев“. Ако останалите изписвания са един човек, отметни ги. Състезанието с двамата остава видимо и при обединяване.</span></p>
+    <div class="sp num"><input type="checkbox" checked aria-label="Мартин Кръстев"><b>Мартин Кръстев</b><span class="m">7 старта · 2014–2016</span><span class="m">без клуб</span><span class="show">показвай така</span></div>
+    <div class="sp num"><input type="checkbox" checked aria-label="МАРТИН КРЪСТЕВ"><b>МАРТИН КРЪСТЕВ</b><span class="m">1 старт · 2017</span><span class="m">без клуб</span><span></span></div>
+    <div class="sp num"><input type="checkbox" checked aria-label="Martin Krastev"><b>Martin Krastev</b><span class="m">2 старта · 2018</span><span class="m">без клуб</span><span></span></div>
+    <div class="grp__act">
+      <label for="g1">Показвай като</label>
+      <select id="g1"><option>Мартин Кръстев</option><option>Martin Krastev</option></select>
+      <button class="btn primary" type="button">Обедини отметнатите</button>
+      <button class="btn danger" type="button">Различни хора са</button>
+      <button class="btn link" type="button">Реши по-късно</button>
+    </div>
+  </div>
+
+  <div class="box grp">
+    <p class="grp__why age"><span aria-hidden="true">⚠</span><span><b>Възрастите не съвпадат.</b> По възрастите в протоколите двамата са родени с повече от 2 години разлика. Клубът „Кирови“ подсказва семейство: вероятно баща и син.</span></p>
+    <div class="sp num"><input type="checkbox" aria-label="Никола Киров"><b>Никола Киров</b><span class="m">16 старта · 2016–2026</span><span class="m">клуб Кирови</span><span class="show">показвай така</span></div>
+    <div class="sp num"><input type="checkbox" aria-label="Nikola Kirov"><b>Nikola Kirov</b><span class="m">9 старта · 2018–2025</span><span class="m">-</span><span></span></div>
+    <div class="grp__act">
+      <label for="g2">Показвай като</label>
+      <select id="g2"><option>Никола Киров</option><option>Nikola Kirov</option></select>
+      <button class="btn primary" type="button">Обедини отметнатите</button>
+      <button class="btn danger" type="button">Различни хора са</button>
+      <button class="btn link" type="button">Реши по-късно</button>
+    </div>
+  </div>
+
+  <div class="box grp">
+    <p class="grp__why"><span aria-hidden="true">⚠</span><span><b>Двама с това име в едно състезание.</b> Отметнати са изписванията, които никога не са били в едно и също състезание.</span></p>
+    <div class="sp num"><input type="checkbox" checked aria-label="Валентин Киров"><b>Валентин Киров</b><span class="m">41 старта · 2012–2026</span><span class="m">клуб Кирови</span><span class="show">показвай така</span></div>
+    <div class="sp num"><input type="checkbox" checked aria-label="Valentin Kirov"><b>Valentin Kirov</b><span class="m">9 старта · 2014–2026</span><span class="m">клуб Kirovi</span><span></span></div>
+    <div class="sp num"><input type="checkbox" checked aria-label="ВАЛЕНТИН КИРОВ"><b>ВАЛЕНТИН КИРОВ</b><span class="m">1 старт · 2017</span><span class="m">-</span><span></span></div>
+    <div class="sp num"><input type="checkbox" aria-label="Валентин К.Киров"><b>Валентин К.Киров</b><span class="m">1 старт · 2013</span><span class="m">-</span><span></span></div>
+    <div class="grp__act">
+      <label for="g3">Показвай като</label>
+      <select id="g3"><option>Валентин Киров</option><option>Valentin Kirov</option></select>
+      <button class="btn primary" type="button">Обедини отметнатите</button>
+      <button class="btn danger" type="button">Различни хора са</button>
+      <button class="btn link" type="button">Реши по-късно</button>
+    </div>
+  </div>
+  <p style="color:var(--muted);margin:0 0 0 2px">…още 114 групи, 20 на страница.</p>
+
+  <!-- ── 3. One letter apart ── -->
+  <div class="sect">
+    <div>
+      <span class="tag">Раздел 3</span>
+      <h2>С една буква разлика</h2>
+      <p>Двойки имена, които се различават с една буква и никога не са били на едно и също състезание. Част са печатни грешки, част са различни хора. Най-вероятните са най-отгоре.</p>
+    </div>
+  </div>
+  <div class="box">
+    <div class="filters">
+      <label for="f1">Покажи</label>
+      <select id="f1"><option>Всички (377)</option><option>Само с общ клуб</option><option>Едното име с 1 старт</option></select>
+      <span style="color:var(--muted)">Подредени по вероятност: общ клуб, едното име с 1 старт, годините не се застъпват.</span>
+    </div>
+
+    <div class="pair num">
+      <div class="pair__n"><b>Йордан Златев</b><span>22 старта · 2012–2017</span></div>
+      <div class="pair__n"><b>Й<mark>д</mark>рдан Златев</b><span>1 старт · 2013</span></div>
+      <div class="hints"><span class="score s-hi">висока</span><span class="h y">1 старт → вероятно грешка</span><span class="h y">„д“ до „о“ на клавиатурата</span></div>
+      <div class="pair__a"><button class="btn primary" type="button">Един човек</button><button class="btn danger" type="button">Различни</button></div>
+    </div>
+    <div class="pair num">
+      <div class="pair__n"><b>Еkaterina Mozheyko</b><span>38 старта · 2018–2026 · Sofia Running Sekta</span></div>
+      <div class="pair__n"><b>Ekaterina Mo<mark>zz</mark>eiko</b><span>1 старт · 2019</span></div>
+      <div class="hints"><span class="score s-hi">висока</span><span class="h y">1 старт → вероятно грешка</span><span class="h y">рядка фамилия</span></div>
+      <div class="pair__a"><button class="btn primary" type="button">Един човек</button><button class="btn danger" type="button">Различни</button></div>
+    </div>
+    <div class="pair num">
+      <div class="pair__n"><b>Тодор Георгиев</b><span>17 старта · 2012–2024 · Жулистан</span></div>
+      <div class="pair__n"><b>Тодор <mark>С.</mark>Георгиев</b><span>1 старт · 2013</span></div>
+      <div class="hints"><span class="score s-mid">средна</span><span class="h y">само бащино съкращение</span><span class="h o">често име</span></div>
+      <div class="pair__a"><button class="btn primary" type="button">Един човек</button><button class="btn danger" type="button">Различни</button></div>
+    </div>
+    <div class="pair num">
+      <div class="pair__n"><b>Georgi Georgiev</b><span>2 старта · 2019–2024 · GDF</span></div>
+      <div class="pair__n"><b>Georgi Geor<mark>i</mark>ev</b><span>1 старт · 2017</span></div>
+      <div class="hints"><span class="score s-mid">средна</span><span class="h y">липсва буква</span><span class="h n">много често име</span></div>
+      <div class="pair__a"><button class="btn primary" type="button">Един човек</button><button class="btn danger" type="button">Различни</button></div>
+    </div>
+    <div class="pair num">
+      <div class="pair__n"><b>Иван Ванчев</b><span>3 старта · 2012–2019 · Доминаторите</span></div>
+      <div class="pair__n"><b>Иван <mark>М</mark>анчев</b><span>2 старта · 2015–2016</span></div>
+      <div class="hints"><span class="score s-lo">ниска</span><span class="h n">и двете фамилии съществуват</span></div>
+      <div class="pair__a"><button class="btn primary" type="button">Един човек</button><button class="btn danger" type="button">Различни</button></div>
+    </div>
+    <div class="foot"><p>Решените двойки изчезват от списъка. „Различни“ се запомня и двойката не се предлага отново.</p><span class="btn link">Следващи 20 →</span></div>
+  </div>
+
+  <section class="how">
+    <h2>Как ще работи</h2>
+    <ul>
+      <li><b>Къде:</b> в админа, Инструменти → Имена на бегачи. Вижда се само от администратори.</li>
+      <li><b>„Обедини“</b> записва псевдоним, както досега прави командата <code>wp tsr alias</code>. Профилът, класиранията, рекордите и търсачката започват да показват едно име веднага след запис.</li>
+      <li><b>„Различни хора са“</b> влиза в списъка „не обединявай“, за да не се предлага пак и автоматичното обединяване да не ги слее по-късно.</li>
+      <li><b>„Решени“</b> показва всички решения с бутон „Отмени“.</li>
+      <li>Протоколите (таблиците с резултати) не се пипат никъде.</li>
+    </ul>
+    <h2>Въпроси към теб</h2>
+    <ol>
+      <li>Да остане ли и разделът с времената 0:00:00 (60 реда) тук, с поле да се въведе истинското време от оригиналния протокол? Това вече би променило протокола, затова го питам отделно.</li>
+      <li>Ще ги преглеждаш само ти, или да може и друг човек с отделен админ профил?</li>
+    </ol>
+  </section>
+</div>
