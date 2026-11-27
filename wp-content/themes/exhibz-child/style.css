@@ -8752,3 +8752,11 @@ h1, h2, h3, h4, h5, h6 {
 		text-overflow: ellipsis;
 	}
 }
+
+/* Results nav: the scrollable distance strip holds visually hidden labels
+   (position: absolute); without a positioned ancestor they escaped the strip
+   and widened phone pages. */
+.tsr-rnav__dists,
+.tsr-rnav__dist {
+	position: relative;
+}
