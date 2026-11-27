@@ -28,6 +28,16 @@ The owner plans age groups later, which will need the stored ages.
   code; over the time limit as the time plus "извън лимита"; finished with no
   time as "финиш без време". Rows keep their `tsr-status-*` class.
 
+### Update 2026-11-27 (owner-approved results-table mockup)
+
+Shown columns are now `TSR_Schema::DISPLAY_COLUMNS` = Място | Бегач | № |
+Време | Изоставане | мин/км, then splits. "Бегач" is first + last name with
+the team on a second line. "Изоставане" (gap to the fastest finisher) and
+"мин/км" (time ÷ `_tsr_distance_km`, "-" when the distance is unknown) are
+computed by `TSR_Renderer` from the stored times; nothing new is stored.
+Places 1–3 get a podium mark. `tsr_results_summary()` gives the theme the
+finishers count and winner for section headings.
+
 ## Consequences
 
 - Age is kept for the planned age-group feature (own column or filter, to be

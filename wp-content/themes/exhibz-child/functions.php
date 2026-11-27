@@ -137,6 +137,15 @@ add_action( 'wp_enqueue_scripts', static function (): void {
 	}
 }, 25 );
 
+// ── Results page: find a name, open / close all sections ─────────────────────
+add_action( 'wp_enqueue_scripts', static function (): void {
+	if ( ! is_singular( 'ts_result' ) ) {
+		return;
+	}
+	$path = get_stylesheet_directory() . '/js/results-find.js';
+	wp_enqueue_script( 'tsr-results-find', get_stylesheet_directory_uri() . '/js/results-find.js', array(), (string) filemtime( $path ), array( 'in_footer' => true, 'strategy' => 'defer' ) );
+}, 25 );
+
 // ── Results / ranking UI (season dropdown, gender tabs) ──────────────────────
 //
 // Progressive enhancement only: without JS the season form has a submit

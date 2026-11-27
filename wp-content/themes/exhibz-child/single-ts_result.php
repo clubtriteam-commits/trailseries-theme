@@ -109,6 +109,50 @@ function tsr_hub_title( WP_Post $post ): string {
 	return false !== $pos ? trim( mb_substr( $post->post_title, 0, $pos ) ) : $post->post_title;
 }
 
+/**
+ * Heading of one section card: "21 км" + "Мъже" when the category label is
+ * just distance and gender (and the post knows both), else the label itself.
+ *
+ * @return array{0:string,1:string} [ title, gender pill ('' = none) ]
+ */
+function tsr_section_heading( WP_Post $post, string $label ): array {
+	$km     = (float) get_post_meta( $post->ID, '_tsr_distance_km', true );
+	$gender = function_exists( 'tsr_race_gender' ) ? tsr_race_gender( $post ) : '';
+	if ( $km > 0 && in_array( $gender, array( 'M', 'F' ), true ) && preg_match( '/^\s*[\d.,]+\s*(?:KM|КМ|K|К)\.?\s*(?:МЪЖЕ|ЖЕНИ|MEN|WOMEN)?\s*$/iu', $label ) ) {
+		return array( tsr_runner_km( $km ), 'M' === $gender ? 'Мъже' : 'Жени' );
+	}
+	return array( $label, '' );
+}
+
+/**
+ * One results section: card heading with finishers and winner, then the table.
+ */
+function tsr_section_print( WP_Post $section, string $label, bool $open ): void {
+	[ $title, $pill ] = tsr_section_heading( $section, $label );
+	$sum              = function_exists( 'tsr_results_summary' ) ? tsr_results_summary( $section->ID ) : null;
+	?>
+	<details class="tsr-result-hub__section"<?php echo $open ? ' open' : ''; ?>>
+		<summary class="tsr-result-hub__summary">
+			<span class="tsr-rh__d"><?php echo esc_html( $title ); ?></span>
+			<?php if ( '' !== $pill ) : ?>
+				<span class="tsr-rh__g"><?php echo esc_html( $pill ); ?></span>
+			<?php endif; ?>
+			<?php if ( null !== $sum ) : ?>
+				<span class="tsr-rh__m"><?php echo esc_html( tsr_runner_count( $sum['fin'], 'финиширал', 'финиширали' ) . ( $sum['out'] > 0 ? ' · ' . $sum['out'] . ' без финиш' : '' ) ); ?></span>
+				<?php if ( '' !== $sum['winner'] ) : ?>
+					<span class="tsr-rh__w"><?php echo esc_html( '1. ' . $sum['winner'] . ' · ' . $sum['time'] ); ?></span>
+				<?php endif; ?>
+			<?php endif; ?>
+		</summary>
+		<?php
+		if ( function_exists( 'tsr_render_results' ) ) {
+			echo tsr_render_results( $section->ID ); // phpcs:ignore WordPress.Security.EscapeOutput -- plugin renderer escapes all output.
+		}
+		?>
+	</details>
+	<?php
+}
+
 while ( have_posts() ) :
 	the_post();
 
@@ -118,13 +162,42 @@ while ( have_posts() ) :
 	// (below) is whichever category that leaves first, auto-expanded.
 	$tsr_sections = tsr_sort_results_by_distance_gender( tsr_hub_sections( get_post() ) );
 	$tsr_is_hub   = count( $tsr_sections ) > 1;
+	$tsr_list     = $tsr_is_hub ? $tsr_sections : array( get_post() );
+
+	// Hero (owner-approved mockup 2026-11-27): "Race 2026" in Bulgarian
+	// order, then date, finishers and distances. Falls back to the legacy
+	// page title when the race or year is not known.
+	$tsr_year  = (int) get_post_meta( get_the_ID(), '_tsr_season', true );
+	$tsr_event = tsr_runner_event_name( tsr_result_event_title( get_post() ) );
+	$tsr_h1    = ( $tsr_year > 0 && '' !== $tsr_event ) ? $tsr_event . ' ' . $tsr_year : ( $tsr_is_hub ? tsr_hub_title( get_post() ) : get_the_title() );
+	$tsr_ts    = tsr_runner_calendar()[ $tsr_year ][ $tsr_event ] ?? 0;
+	$tsr_fin   = 0;
+	$tsr_kms   = array();
+	foreach ( $tsr_list as $tsr_s ) {
+		$tsr_sum  = function_exists( 'tsr_results_summary' ) ? tsr_results_summary( $tsr_s->ID ) : null;
+		$tsr_fin += null !== $tsr_sum ? $tsr_sum['fin'] : 0;
+		$tsr_km   = (float) get_post_meta( $tsr_s->ID, '_tsr_distance_km', true );
+		if ( $tsr_km > 0 ) {
+			$tsr_kms[ (string) $tsr_km ] = $tsr_km;
+		}
+	}
+	rsort( $tsr_kms );
 	?>
 	<div class="tsr-page-hero">
 		<div class="tsr-container">
-			<p class="tsr-page-hero__kicker">TrailSeries.bg</p>
-			<h1 class="tsr-page-hero__title">
-				<?php echo esc_html( $tsr_is_hub ? tsr_hub_title( get_post() ) : get_the_title() ); ?>
-			</h1>
+			<p class="tsr-page-hero__kicker">Резултати</p>
+			<h1 class="tsr-page-hero__title"><?php echo esc_html( $tsr_h1 ); ?></h1>
+			<p class="tsr-rh__meta">
+				<?php if ( $tsr_ts > 0 ) : ?>
+					<span><b><?php echo esc_html( gmdate( 'j', $tsr_ts ) . ' ' . tsr_bg_month( (int) gmdate( 'n', $tsr_ts ) ) . ' ' . gmdate( 'Y', $tsr_ts ) ); ?></b></span>
+				<?php endif; ?>
+				<?php if ( $tsr_fin > 0 ) : ?>
+					<span><b><?php echo (int) $tsr_fin; ?></b> <?php echo 1 === $tsr_fin ? 'финиширал' : 'финиширали'; ?></span>
+				<?php endif; ?>
+				<?php if ( array() !== $tsr_kms ) : ?>
+					<span><?php echo 1 === count( $tsr_kms ) ? 'дистанция' : 'дистанции'; ?> <b><?php echo esc_html( implode( ', ', array_map( 'tsr_runner_km', $tsr_kms ) ) ); ?></b></span>
+				<?php endif; ?>
+			</p>
 		</div>
 	</div>
 
@@ -148,28 +221,29 @@ while ( have_posts() ) :
 					</div>
 				<?php endif; ?>
 
-				<?php if ( $tsr_is_hub ) : ?>
-					<div class="tsr-result-hub">
-						<?php foreach ( $tsr_sections as $tsr_i => $tsr_section ) : ?>
-							<details class="tsr-result-hub__section"<?php echo 0 === $tsr_i ? ' open' : ''; ?>>
-								<summary class="tsr-result-hub__summary">
-									<?php echo esc_html( tsr_section_label( $tsr_section, get_post()->post_name ) ); ?>
-								</summary>
-								<?php
-								if ( function_exists( 'tsr_render_results' ) ) {
-									echo tsr_render_results( $tsr_section->ID ); // phpcs:ignore WordPress.Security.EscapeOutput -- plugin renderer escapes all output.
-								}
-								?>
-							</details>
-						<?php endforeach; ?>
-					</div>
-				<?php else : ?>
+				<?php // Find a name; open / close every section (js/results-find.js). ?>
+				<div class="tsr-rh__tools" data-tsr-results-find hidden>
+					<label class="tsr-rh__find" for="tsr-rh-q">
+						<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+						<span class="screen-reader-text">Търси в резултатите</span>
+						<input id="tsr-rh-q" type="search" placeholder="Намери себе си: име или отбор" autocomplete="off" enterkeyhint="search">
+					</label>
+					<?php if ( $tsr_is_hub ) : ?>
+						<div class="tsr-rh__btns">
+							<button class="tsr-rh__btn" type="button" data-open="1">Отвори всички</button>
+							<button class="tsr-rh__btn" type="button" data-open="0">Затвори всички</button>
+						</div>
+					<?php endif; ?>
+					<p class="tsr-rh__status" role="status" aria-live="polite"></p>
+				</div>
+
+				<div class="tsr-result-hub">
 					<?php
-					if ( function_exists( 'tsr_render_results' ) ) {
-						echo tsr_render_results( get_the_ID() ); // phpcs:ignore WordPress.Security.EscapeOutput -- plugin renderer escapes all output.
+					foreach ( $tsr_list as $tsr_i => $tsr_section ) {
+						tsr_section_print( $tsr_section, $tsr_is_hub ? tsr_section_label( $tsr_section, get_post()->post_name ) : tsr_section_label( $tsr_section, '' ), 0 === $tsr_i || ! $tsr_is_hub );
 					}
 					?>
-				<?php endif; ?>
+				</div>
 
 			</article>
 		</div>

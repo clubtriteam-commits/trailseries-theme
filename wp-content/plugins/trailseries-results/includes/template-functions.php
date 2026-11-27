@@ -40,7 +40,41 @@ function tsr_render_results( int $post_id ): string {
 		return '';
 	}
 
-	return TSR_Renderer::table( $set );
+	$km = (float) get_post_meta( $post_id, '_tsr_distance_km', true );
+	return TSR_Renderer::table( $set, $km > 0 ? $km : null );
+}
+
+/**
+ * Finishers, non-finishers and winner of a ts_result post, for headings
+ * (the theme's section cards). Null when the post has no valid results.
+ *
+ * @return array{fin:int, out:int, winner:string, time:string}|null
+ */
+function tsr_results_summary( int $post_id ): ?array {
+	try {
+		$set = TSR_Repository::load( $post_id );
+	} catch ( Exception $e ) {
+		return null;
+	}
+	if ( null === $set ) {
+		return null;
+	}
+	$out  = array( 'fin' => 0, 'out' => 0, 'winner' => '', 'time' => '' );
+	$best = null;
+	foreach ( $set->rows() as $row ) {
+		$s = TSR_Renderer::seconds( $row );
+		if ( TSR_Status::Finished === $row->status || TSR_Status::FinishedNoTime === $row->status ) {
+			++$out['fin'];
+		} else {
+			++$out['out'];
+		}
+		if ( null !== $s && ( null === $best || $s < $best ) ) {
+			$best          = $s;
+			$out['winner'] = trim( $row->first_name . ' ' . $row->last_name );
+			$out['time']   = $row->finish_time;
+		}
+	}
+	return $out;
 }
 
 add_shortcode(

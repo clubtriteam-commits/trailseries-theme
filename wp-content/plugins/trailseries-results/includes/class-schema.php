@@ -56,23 +56,31 @@ final class TSR_Schema {
 	 */
 	/**
 	 * Columns shown in every public results table (ADR-006, owner
-	 * 2026-11-27): the stored set minus age and status. Age stays in the
-	 * data for the planned age groups; a non-finisher's status is shown in
-	 * the time cell instead of its own column. Same for every table, so the
-	 * layout is still uniform by construction.
+	 * 2026-11-27): name and team in one "runner" cell, no age and no status
+	 * column (a non-finisher's status goes in the time cell), plus the gap
+	 * to the winner and the pace, both derived from the stored times. Age
+	 * stays in the data for the planned age groups. Same for every table, so
+	 * the layout is still uniform by construction.
 	 */
 	public const DISPLAY_COLUMNS = array(
 		'place',
-		'first_name',
-		'last_name',
-		'team',
+		'runner',
 		'bib',
 		'finish_time',
+		'gap',
+		'pace',
 	);
 
-	/** @return array<string, string> Labels of DISPLAY_COLUMNS, in order. */
+	/** @return array<string, string> Header of each DISPLAY_COLUMNS entry, in order. */
 	public static function display_labels(): array {
-		return array_intersect_key( self::core_labels(), array_flip( self::DISPLAY_COLUMNS ) );
+		return array(
+			'place'       => 'Място',
+			'runner'      => 'Бегач',
+			'bib'         => '№',
+			'finish_time' => 'Време',
+			'gap'         => 'Изоставане',
+			'pace'        => 'мин/км',
+		);
 	}
 
 	public static function core_labels(): array {

@@ -1,11 +1,15 @@
 <?php
 declare( strict_types=1 );
 /**
- * The single rendering path for results tables. Takes a TSR_Result_Set and
- * nothing else — there is no parameter for choosing, hiding or reordering
- * columns, which is what makes the unified layout structural rather than
- * conventional. Themes call tsr_render_results() / the shortcode and get the
- * canonical table.
+ * The single rendering path for results tables. Takes a TSR_Result_Set (and
+ * the race distance, used only to derive the pace) and nothing else — there
+ * is no parameter for choosing, hiding or reordering columns, which is what
+ * makes the unified layout structural rather than conventional. Themes call
+ * tsr_render_results() / the shortcode and get the canonical table.
+ *
+ * Shown columns (ADR-006, owner 2026-11-27): Място | Бегач (name, team
+ * below) | № | Време | Изоставане | мин/км, then splits. Gap and pace are
+ * computed from the stored times; nothing is stored.
  *
  * @package trailseries-results
  */
@@ -18,20 +22,37 @@ final class TSR_Renderer {
 
 	private function __construct() {}
 
-	public static function table( TSR_Result_Set $set ): string {
-		$html = '<div class="tsr-results-wrap"><table class="tsr-results">';
+	/**
+	 * @param float|null $km Race distance in km; null or 0 = unknown (pace shows "-").
+	 */
+	public static function table( TSR_Result_Set $set, ?float $km = null ): string {
+		$best = null; // winner's time: the fastest finisher
+		foreach ( $set->rows() as $row ) {
+			$s = self::seconds( $row );
+			if ( null !== $s && ( null === $best || $s < $best ) ) {
+				$best = $s;
+			}
+		}
+
+		$html = '<div class="tsr-results-wrap tsr-results-wrap--race"><table class="tsr-results tsr-results--race">';
 
 		$html .= '<thead><tr>';
-		foreach ( $set->column_labels() as $label ) {
-			$html .= '<th scope="col">' . esc_html( $label ) . '</th>';
+		$labels = $set->column_labels();
+		$keys   = TSR_Schema::DISPLAY_COLUMNS;
+		for ( $i = 1, $n = count( $labels ) - count( $keys ); $i <= $n; $i++ ) {
+			$keys[] = 'split-' . $i;
+		}
+		foreach ( array_values( $labels ) as $i => $label ) {
+			$html .= '<th scope="col" class="tsr-col-' . esc_attr( $keys[ $i ] ) . '">' . esc_html( $label ) . '</th>';
 		}
 		$html .= '</tr></thead>';
 
 		$html .= '<tbody>';
 		foreach ( $set->rows() as $row ) {
-			$html .= '<tr class="tsr-status-' . esc_attr( strtolower( $row->status->value ) ) . '">';
-			foreach ( self::cells( $row ) as $class => $value ) {
-				$html .= '<td class="tsr-col-' . esc_attr( $class ) . '">' . esc_html( $value ) . '</td>';
+			$podium = TSR_Status::Finished === $row->status && null !== $row->place && $row->place <= 3;
+			$html  .= '<tr class="tsr-status-' . esc_attr( strtolower( $row->status->value ) ) . ( $podium ? ' is-podium' : '' ) . '">';
+			foreach ( self::cells( $row, $best, $km ) as $class => $cell ) {
+				$html .= '<td class="tsr-col-' . esc_attr( $class ) . '">' . $cell . '</td>';
 			}
 			$html .= '</tr>';
 		}
@@ -42,28 +63,47 @@ final class TSR_Renderer {
 		return $html;
 	}
 
+	/** Finish time in seconds of a finisher with a usable time, else null. */
+	public static function seconds( TSR_Result_Row $row ): ?int {
+		if ( ! in_array( $row->status, array( TSR_Status::Finished, TSR_Status::FinishedNoTime ), true ) || ! TSR_Schema::is_valid_time( $row->finish_time ) ) {
+			return null;
+		}
+		[ $h, $m, $s ] = array_map( 'intval', explode( ':', $row->finish_time ) );
+		$sec           = $h * 3600 + $m * 60 + $s;
+		return $sec > 0 ? $sec : null; // 0:00:00 in a protocol is no time
+	}
+
+	/** 75 → "1:15", 3723 → "1:02:03". */
+	private static function clock( int $s ): string {
+		return $s >= 3600 ? sprintf( '%d:%02d:%02d', intdiv( $s, 3600 ), intdiv( $s % 3600, 60 ), $s % 60 ) : sprintf( '%d:%02d', intdiv( $s, 60 ), $s % 60 );
+	}
+
 	/**
-	 * Display values in canonical order: exactly TSR_Schema::DISPLAY_COLUMNS
-	 * (ADR-006: no age, no status column), then one cell per split. Adding a
-	 * column requires changing TSR_Schema — this match() will throw on any
-	 * key it doesn't know.
+	 * Escaped cell HTML in canonical order: exactly TSR_Schema::DISPLAY_COLUMNS,
+	 * then one cell per split. Adding a column requires changing TSR_Schema —
+	 * this match() will throw on any key it doesn't know.
 	 *
-	 * @return array<string, string> class-suffix => display value
+	 * @return array<string, string> class-suffix => escaped HTML
 	 */
-	private static function cells( TSR_Result_Row $row ): array {
+	private static function cells( TSR_Result_Row $row, ?int $best, ?float $km ): array {
+		$sec   = self::seconds( $row );
+		$gap   = ( null !== $sec && null !== $best && $sec > $best ) ? '+' . self::clock( $sec - $best ) : '';
 		$cells = array();
 		foreach ( TSR_Schema::DISPLAY_COLUMNS as $column ) {
 			$cells[ $column ] = match ( $column ) {
-				'place'       => null === $row->place ? '-' : (string) $row->place,
-				'first_name'  => $row->first_name,
-				'last_name'   => $row->last_name,
-				'team'        => $row->team,
-				'bib'         => $row->bib,
-				'finish_time' => self::time_cell( $row ),
+				'place'       => null === $row->place || TSR_Status::Finished !== $row->status
+					? '<span class="tsr-place">-</span>'
+					: '<span class="tsr-place' . ( $row->place <= 3 ? ' is-p' . $row->place : '' ) . '">' . (int) $row->place . '</span>',
+				'runner'      => '<span class="tsr-runner">' . esc_html( trim( $row->first_name . ' ' . $row->last_name ) ) . '</span>'
+					. ( '' !== trim( $row->team ) ? '<span class="tsr-team">' . esc_html( $row->team ) . '</span>' : '' ),
+				'bib'         => esc_html( $row->bib ),
+				'finish_time' => self::time_cell( $row ) . ( '' !== $gap ? '<span class="tsr-gap-m">' . esc_html( $gap ) . '</span>' : '' ),
+				'gap'         => '' !== $gap ? esc_html( $gap ) : '-',
+				'pace'        => ( null !== $sec && null !== $km && $km > 0 ) ? esc_html( self::clock( (int) round( $sec / $km ) ) ) : '-',
 			};
 		}
 		foreach ( $row->splits as $i => $split ) {
-			$cells[ 'split-' . ( $i + 1 ) ] = $split ?? '-';
+			$cells[ 'split-' . ( $i + 1 ) ] = esc_html( $split ?? '-' );
 		}
 		return $cells;
 	}
@@ -71,10 +111,10 @@ final class TSR_Renderer {
 	/** The finish time; for a non-finisher, the status in its place (there is no status column). */
 	private static function time_cell( TSR_Result_Row $row ): string {
 		return match ( $row->status ) {
-			TSR_Status::Finished       => $row->finish_time,
-			TSR_Status::FinishedNoTime => '' !== $row->finish_time ? $row->finish_time : 'финиш без време',
-			TSR_Status::OverTimeLimit  => trim( $row->finish_time . ' извън лимита' ),
-			default                    => $row->status->value, // DNF, DNS, DSQ
+			TSR_Status::Finished       => '<b class="tsr-time">' . esc_html( $row->finish_time ) . '</b>',
+			TSR_Status::FinishedNoTime => '' !== $row->finish_time ? '<b class="tsr-time">' . esc_html( $row->finish_time ) . '</b>' : '<span class="tsr-flag">финиш без време</span>',
+			TSR_Status::OverTimeLimit  => trim( '<b class="tsr-time">' . esc_html( $row->finish_time ) . '</b> <span class="tsr-flag">извън лимита</span>' ),
+			default                    => '<span class="tsr-flag">' . esc_html( $row->status->value ) . '</span>', // DNF, DNS, DSQ
 		};
 	}
 }

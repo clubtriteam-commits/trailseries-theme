@@ -1,0 +1,160 @@
+<title>Таблица с резултати</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Ubuntu:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: the live results page (navy hero, white page), with lighter, roomier tables: sections as cards, podium marked, name + team in one cell, gap and pace added. On phones the table becomes rows without sideways scrolling. */
+:root{
+  --blue:#00aadd;--blue-dk:#00739c;--navy:#0a1628;--navy-2:#0d2040;--orange:#c4480f;
+  --text:#111827;--muted:#5b6472;--bg:#f2f4f7;--white:#fff;--border:#e2e6ea;--row:#f7f9fb;--hover:#eef7fb;
+  --gold:#c99512;--silver:#8f9aa6;--bronze:#b5733d;
+  --note-bg:#fff7ed;--note-bd:#fed7aa;--note-fg:#7c2d12;
+  --f-head:Ubuntu,Geist,system-ui,sans-serif;--f-body:Geist,system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--white);color:var(--text);font:400 16px/1.5 var(--f-body)}
+h1,h2,h3{font-family:var(--f-head);margin:0;line-height:1.15;text-wrap:balance}
+a{color:var(--blue-dk)}
+.in{max-width:1100px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.mock-note{background:var(--note-bg);border-bottom:1px solid var(--note-bd);color:var(--note-fg);font-size:.82rem;padding-block:.5rem;text-align:center}
+.hero{background:radial-gradient(ellipse 60% 120% at 10% 0%,rgba(0,170,221,.22),transparent 60%),linear-gradient(160deg,var(--navy),var(--navy-2));color:#fff;padding-block:2.2rem 2rem}
+.kick{margin:0 0 .35rem;font-size:.72rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--blue)}
+.hero h1{font-size:clamp(1.8rem,5vw,2.8rem)}
+.hero__meta{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem;margin:.7rem 0 0;color:#c6d2e3;font-size:.92rem}
+.hero__meta b{color:#fff}
+main{padding-block:1.5rem 3rem}
+.step{display:block;font:700 .7rem/1 var(--f-body);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 .6rem}
+
+.tools{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;justify-content:space-between;margin-bottom:1rem}
+.find{display:flex;align-items:center;gap:.5rem;flex:1 1 280px;max-width:420px;height:46px;padding:0 1rem;border:1.5px solid var(--border);border-radius:999px;background:#fff}
+.find:focus-within{border-color:var(--blue)}
+.find input{flex:1;min-width:0;border:0;outline:0;font:500 .95rem var(--f-body);background:none;color:var(--text)}
+.find svg{color:var(--muted);flex:0 0 auto}
+.chips{display:flex;flex-wrap:wrap;gap:.35rem}
+.chip{min-height:38px;padding:0 .9rem;border:1px solid var(--border);border-radius:999px;background:#fff;font:600 .85rem var(--f-body);color:var(--muted);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+
+.sec{border:1px solid var(--border);border-radius:18px;background:#fff;margin-bottom:.75rem;overflow:hidden}
+.sec summary{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem .8rem;padding:.9rem 1.1rem;cursor:pointer;list-style:none}
+.sec summary::-webkit-details-marker{display:none}
+.sec summary::after{content:"";width:9px;height:9px;margin-left:auto;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .15s}
+.sec[open] summary::after{transform:rotate(-135deg)}
+.sec[open] summary{border-bottom:1px solid var(--border);background:var(--row)}
+.sec__d{font:700 1.15rem var(--f-head)}
+.sec__g{font:700 .72rem var(--f-body);letter-spacing:.1em;text-transform:uppercase;padding:.2rem .6rem;border-radius:999px;background:#e0f1f8;color:var(--blue-dk)}
+.sec__m{font-size:.85rem;color:var(--muted)}
+.sec__w{font-size:.85rem;color:var(--muted);flex-basis:100%}
+@media (min-width:720px){.sec__w{flex-basis:auto}}
+
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{position:sticky;top:0;background:#fff;text-align:left;font:700 .7rem var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:.7rem .9rem;border-bottom:1px solid var(--border)}
+td{padding:.6rem .9rem;border-bottom:1px solid #eef1f4;font-size:.95rem;vertical-align:middle}
+tbody tr:hover{background:var(--hover)}
+tr.is-pod{background:#fbf8ef}
+.c-pl{width:4.5rem}
+.pl{display:inline-grid;place-items:center;min-width:2rem;height:2rem;font:700 .9rem var(--f-head)}
+.pl.m-g,.pl.m-s,.pl.m-b{border-radius:50%;color:#fff}
+.m-g{background:var(--gold)}.m-s{background:var(--silver)}.m-b{background:var(--bronze)}
+.c-nm a{font-weight:600;color:var(--text);text-decoration:none}
+.c-nm a:hover{color:var(--blue-dk);text-decoration:underline}
+.tm{display:block;font-size:.8rem;color:var(--muted)}
+.c-bib,.c-gap,.c-pace{color:var(--muted);font-size:.88rem}
+.c-t b{font:700 1rem var(--f-head)}
+.c-t .gap{display:none}
+th.c-t,td.c-t,th.c-gap,td.c-gap,th.c-pace,td.c-pace,th.c-bib,td.c-bib{text-align:right}
+tr.is-dnf td{color:var(--muted)}tr.is-dnf .c-nm a{color:var(--muted);font-weight:500}.c-t b.dnf{font:600 .8rem var(--f-body);letter-spacing:.06em;padding:.15rem .5rem;border-radius:999px;background:#eef1f4;color:var(--muted)}
+tr.is-hit{background:#fff4c2 !important}
+
+@media (max-width:640px){
+  thead{display:none}
+  table,tbody{display:block}
+  tbody tr{display:grid;grid-template-columns:2.6rem minmax(0,1fr) auto;align-items:center;gap:0 .6rem;padding:.55rem .8rem;border-bottom:1px solid #eef1f4}
+  td{padding:0;border:0}
+  .c-bib,.c-gap,.c-pace{display:none}
+  .c-t{text-align:right}
+  .c-t .gap{display:block;font-size:.75rem;color:var(--muted)}
+}
+
+.how{background:var(--note-bg);border:1px solid var(--note-bd);border-radius:18px;padding:1rem 1.1rem;margin-top:2rem}
+.how h2{font-size:1.05rem;color:var(--note-fg);margin-bottom:.4rem}
+.how ul,.how ol{margin:.3rem 0 .8rem;padding-left:1.2rem}
+.how li{margin:.3rem 0;font-size:.93rem;max-width:78ch}
+</style>
+
+<div class="mock-note">Мокъп с реалните резултати на Buhovo Half Marathon 2026. Търсачката и бутоните работят.</div>
+
+<header class="hero">
+  <div class="in">
+    <p class="kick">Резултати · Сезон 14</p>
+    <h1>Buhovo Half Marathon 2026</h1>
+    <p class="hero__meta"><span><b>18 октомври 2026</b></span><span><b>45</b> финиширали</span><span>дистанции <b>21 км</b> и <b>10 км</b></span><a href="#" style="color:#c6d2e3">Трасета →</a></p>
+  </div>
+</header>
+
+<main class="in">
+  <span class="step">Над таблиците: търсене на име и бързи бутони</span>
+  <div class="tools">
+    <label class="find" for="q">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Намери себе си: име или отбор" autocomplete="off">
+    </label>
+    <div class="chips" role="group" aria-label="Покажи">
+      <button class="chip" type="button" aria-pressed="false" data-open="all">Отвори всички</button>
+      <button class="chip" type="button" aria-pressed="false" data-open="none">Затвори всички</button>
+    </div>
+  </div>
+
+<details class="sec" open><summary><span class="sec__d">21 км</span><span class="sec__g">Мъже</span><span class="sec__m">20 финиширали</span><span class="sec__w">1. Veselin Velinov - Benzino · 1:42:01</span></summary>
+<div class="tbl"><table><thead><tr><th class="c-pl">Място</th><th class="c-nm">Бегач</th><th class="c-bib">№</th><th class="c-t">Време</th><th class="c-gap">Изоставане</th><th class="c-pace">Темпо, мин/км</th></tr></thead><tbody><tr class="is-pod"><td class="c-pl"><span class="pl m-g">1</span></td><td class="c-nm"><a href="#">Veselin Velinov - Benzino</a></td><td class="c-bib">191</td><td class="c-t"><b>1:42:01</b><span class="gap"></span></td><td class="c-gap">-</td><td class="c-pace">4:50</td></tr><tr class="is-pod"><td class="c-pl"><span class="pl m-s">2</span></td><td class="c-nm"><a href="#">Alex Ivanov</a><span class="tm">ICDSOFT</span></td><td class="c-bib">159</td><td class="c-t"><b>1:45:33</b><span class="gap">+3:32</span></td><td class="c-gap">+3:32</td><td class="c-pace">5:00</td></tr><tr class="is-pod"><td class="c-pl"><span class="pl m-b">3</span></td><td class="c-nm"><a href="#">Nikolay Kamburov</a></td><td class="c-bib">141</td><td class="c-t"><b>1:47:14</b><span class="gap">+5:13</span></td><td class="c-gap">+5:13</td><td class="c-pace">5:04</td></tr><tr class=""><td class="c-pl"><span class="pl ">4</span></td><td class="c-nm"><a href="#">Крум Георгиев</a></td><td class="c-bib">198</td><td class="c-t"><b>1:56:18</b><span class="gap">+14:17</span></td><td class="c-gap">+14:17</td><td class="c-pace">5:30</td></tr><tr class=""><td class="c-pl"><span class="pl ">5</span></td><td class="c-nm"><a href="#">Mitko Mitkov</a><span class="tm">Frodo Godech</span></td><td class="c-bib">150</td><td class="c-t"><b>1:56:19</b><span class="gap">+14:18</span></td><td class="c-gap">+14:18</td><td class="c-pace">5:30</td></tr><tr class=""><td class="c-pl"><span class="pl ">6</span></td><td class="c-nm"><a href="#">Nikolay Danovski</a><span class="tm">5 km run</span></td><td class="c-bib">9</td><td class="c-t"><b>1:58:22</b><span class="gap">+16:21</span></td><td class="c-gap">+16:21</td><td class="c-pace">5:36</td></tr><tr class=""><td class="c-pl"><span class="pl ">7</span></td><td class="c-nm"><a href="#">Stoyan Botev</a></td><td class="c-bib">249</td><td class="c-t"><b>1:58:46</b><span class="gap">+16:45</span></td><td class="c-gap">+16:45</td><td class="c-pace">5:37</td></tr><tr class=""><td class="c-pl"><span class="pl ">8</span></td><td class="c-nm"><a href="#">Martin Petrov</a></td><td class="c-bib">197</td><td class="c-t"><b>2:06:34</b><span class="gap">+24:33</span></td><td class="c-gap">+24:33</td><td class="c-pace">5:59</td></tr><tr class=""><td class="c-pl"><span class="pl ">9</span></td><td class="c-nm"><a href="#">Пламен Богоев</a><span class="tm">Medic</span></td><td class="c-bib">147</td><td class="c-t"><b>2:07:30</b><span class="gap">+25:29</span></td><td class="c-gap">+25:29</td><td class="c-pace">6:02</td></tr><tr class=""><td class="c-pl"><span class="pl ">10</span></td><td class="c-nm"><a href="#">Никола Радичев</a></td><td class="c-bib">142</td><td class="c-t"><b>2:07:49</b><span class="gap">+25:48</span></td><td class="c-gap">+25:48</td><td class="c-pace">6:03</td></tr><tr class=""><td class="c-pl"><span class="pl ">11</span></td><td class="c-nm"><a href="#">Nikolay Kolev</a></td><td class="c-bib">144</td><td class="c-t"><b>2:14:13</b><span class="gap">+32:12</span></td><td class="c-gap">+32:12</td><td class="c-pace">6:21</td></tr><tr class=""><td class="c-pl"><span class="pl ">12</span></td><td class="c-nm"><a href="#">Ivelin Kolev</a></td><td class="c-bib">146</td><td class="c-t"><b>2:14:21</b><span class="gap">+32:20</span></td><td class="c-gap">+32:20</td><td class="c-pace">6:22</td></tr><tr class=""><td class="c-pl"><span class="pl ">13</span></td><td class="c-nm"><a href="#">Georgi Nikolov</a><span class="tm">Tri Team - Sofia</span></td><td class="c-bib">139</td><td class="c-t"><b>2:14:30</b><span class="gap">+32:29</span></td><td class="c-gap">+32:29</td><td class="c-pace">6:22</td></tr><tr class=""><td class="c-pl"><span class="pl ">14</span></td><td class="c-nm"><a href="#">Deivid Parushev</a></td><td class="c-bib">140</td><td class="c-t"><b>2:15:10</b><span class="gap">+33:09</span></td><td class="c-gap">+33:09</td><td class="c-pace">6:24</td></tr><tr class=""><td class="c-pl"><span class="pl ">15</span></td><td class="c-nm"><a href="#">Asen Vasilev</a></td><td class="c-bib">240</td><td class="c-t"><b>2:20:03</b><span class="gap">+38:02</span></td><td class="c-gap">+38:02</td><td class="c-pace">6:38</td></tr><tr class=""><td class="c-pl"><span class="pl ">16</span></td><td class="c-nm"><a href="#">Hristo Hristov</a></td><td class="c-bib">156</td><td class="c-t"><b>2:24:40</b><span class="gap">+42:39</span></td><td class="c-gap">+42:39</td><td class="c-pace">6:51</td></tr><tr class=""><td class="c-pl"><span class="pl ">17</span></td><td class="c-nm"><a href="#">Petyo Mitrev</a></td><td class="c-bib">190</td><td class="c-t"><b>2:42:15</b><span class="gap">+1:00:14</span></td><td class="c-gap">+1:00:14</td><td class="c-pace">7:41</td></tr><tr class=""><td class="c-pl"><span class="pl ">18</span></td><td class="c-nm"><a href="#">Георги Йончев</a></td><td class="c-bib">100</td><td class="c-t"><b>2:42:30</b><span class="gap">+1:00:29</span></td><td class="c-gap">+1:00:29</td><td class="c-pace">7:42</td></tr><tr class=""><td class="c-pl"><span class="pl ">19</span></td><td class="c-nm"><a href="#">Krassimir Trenev</a></td><td class="c-bib">138</td><td class="c-t"><b>3:04:32</b><span class="gap">+1:22:31</span></td><td class="c-gap">+1:22:31</td><td class="c-pace">8:44</td></tr><tr class=""><td class="c-pl"><span class="pl ">20</span></td><td class="c-nm"><a href="#">Александър Янакиев</a></td><td class="c-bib">143</td><td class="c-t"><b>3:35:51</b><span class="gap">+1:53:50</span></td><td class="c-gap">+1:53:50</td><td class="c-pace">10:13</td></tr></tbody></table></div></details>
+<details class="sec"><summary><span class="sec__d">21 км</span><span class="sec__g">Жени</span><span class="sec__m">6 финиширали · 1 DNF</span><span class="sec__w">1. Tonya Toneva · 2:04:38</span></summary>
+<div class="tbl"><table><thead><tr><th class="c-pl">Място</th><th class="c-nm">Бегач</th><th class="c-bib">№</th><th class="c-t">Време</th><th class="c-gap">Изоставане</th><th class="c-pace">Темпо, мин/км</th></tr></thead><tbody><tr class="is-pod"><td class="c-pl"><span class="pl m-g">1</span></td><td class="c-nm"><a href="#">Tonya Toneva</a></td><td class="c-bib">194</td><td class="c-t"><b>2:04:38</b><span class="gap"></span></td><td class="c-gap">-</td><td class="c-pace">5:54</td></tr><tr class="is-pod"><td class="c-pl"><span class="pl m-s">2</span></td><td class="c-nm"><a href="#">Елка Гълева</a></td><td class="c-bib">239</td><td class="c-t"><b>2:19:59</b><span class="gap">+15:21</span></td><td class="c-gap">+15:21</td><td class="c-pace">6:38</td></tr><tr class="is-pod"><td class="c-pl"><span class="pl m-b">3</span></td><td class="c-nm"><a href="#">Ralitsa Stoeva</a></td><td class="c-bib">13</td><td class="c-t"><b>2:29:17</b><span class="gap">+24:39</span></td><td class="c-gap">+24:39</td><td class="c-pace">7:04</td></tr><tr class=""><td class="c-pl"><span class="pl ">4</span></td><td class="c-nm"><a href="#">Теодора Кюлафлийска</a></td><td class="c-bib">135</td><td class="c-t"><b>2:37:10</b><span class="gap">+32:32</span></td><td class="c-gap">+32:32</td><td class="c-pace">7:26</td></tr><tr class=""><td class="c-pl"><span class="pl ">5</span></td><td class="c-nm"><a href="#">Tammy Felstead</a></td><td class="c-bib">260</td><td class="c-t"><b>2:39:04</b><span class="gap">+34:26</span></td><td class="c-gap">+34:26</td><td class="c-pace">7:32</td></tr><tr class="is-dnf"><td class="c-pl"><span class="pl">-</span></td><td class="c-nm"><a href="#">Боряна Попова</a></td><td class="c-bib">137</td><td class="c-t"><b class="dnf">DNF</b><span class="gap">не завърши</span></td><td class="c-gap">-</td><td class="c-pace">-</td></tr><tr class=""><td class="c-pl"><span class="pl ">7</span></td><td class="c-nm"><a href="#">Мариета Петрова</a></td><td class="c-bib">136</td><td class="c-t"><b>1:29:49</b><span class="gap">+-1:25:11</span></td><td class="c-gap">+-1:25:11</td><td class="c-pace">4:15</td></tr></tbody></table></div></details>
+<details class="sec"><summary><span class="sec__d">10 км</span><span class="sec__g">Мъже</span><span class="sec__m">8 финиширали</span><span class="sec__w">1. Светослав Христов · 0:53:47</span></summary>
+<div class="tbl"><table><thead><tr><th class="c-pl">Място</th><th class="c-nm">Бегач</th><th class="c-bib">№</th><th class="c-t">Време</th><th class="c-gap">Изоставане</th><th class="c-pace">Темпо, мин/км</th></tr></thead><tbody><tr class="is-pod"><td class="c-pl"><span class="pl m-g">1</span></td><td class="c-nm"><a href="#">Светослав Христов</a><span class="tm">Ляв прав</span></td><td class="c-bib">241</td><td class="c-t"><b>0:53:47</b><span class="gap"></span></td><td class="c-gap">-</td><td class="c-pace">5:22</td></tr><tr class="is-pod"><td class="c-pl"><span class="pl m-s">2</span></td><td class="c-nm"><a href="#">Kristian Milev</a><span class="tm">PREDATORS</span></td><td class="c-bib">238</td><td class="c-t"><b>0:54:07</b><span class="gap">+0:20</span></td><td class="c-gap">+0:20</td><td class="c-pace">5:24</td></tr><tr class="is-pod"><td class="c-pl"><span class="pl m-b">3</span></td><td class="c-nm"><a href="#">Vadim Chergov</a><span class="tm">Tri Team - Sofia</span></td><td class="c-bib">248</td><td class="c-t"><b>0:55:48</b><span class="gap">+2:01</span></td><td class="c-gap">+2:01</td><td class="c-pace">5:34</td></tr><tr class=""><td class="c-pl"><span class="pl ">4</span></td><td class="c-nm"><a href="#">Киров Киров</a></td><td class="c-bib">258</td><td class="c-t"><b>0:56:28</b><span class="gap">+2:41</span></td><td class="c-gap">+2:41</td><td class="c-pace">5:38</td></tr><tr class=""><td class="c-pl"><span class="pl ">5</span></td><td class="c-nm"><a href="#">Никола Кирова</a><span class="tm">Кирови</span></td><td class="c-bib">257</td><td class="c-t"><b>1:20:00</b><span class="gap">+26:13</span></td><td class="c-gap">+26:13</td><td class="c-pace">8:00</td></tr><tr class=""><td class="c-pl"><span class="pl ">6</span></td><td class="c-nm"><a href="#">Тервел Гърчев</a><span class="tm">T&amp;amp;T</span></td><td class="c-bib">245</td><td class="c-t"><b>1:25:25</b><span class="gap">+31:38</span></td><td class="c-gap">+31:38</td><td class="c-pace">8:32</td></tr><tr class=""><td class="c-pl"><span class="pl ">7</span></td><td class="c-nm"><a href="#">Ангел Илиев</a></td><td class="c-bib">242</td><td class="c-t"><b>1:29:33</b><span class="gap">+35:46</span></td><td class="c-gap">+35:46</td><td class="c-pace">8:57</td></tr><tr class=""><td class="c-pl"><span class="pl ">8</span></td><td class="c-nm"><a href="#">Kliment Bogdanov</a><span class="tm">Една от 8</span></td><td class="c-bib">243</td><td class="c-t"><b>1:30:30</b><span class="gap">+36:43</span></td><td class="c-gap">+36:43</td><td class="c-pace">9:03</td></tr></tbody></table></div></details>
+<details class="sec"><summary><span class="sec__d">10 км</span><span class="sec__g">Жени</span><span class="sec__m">11 финиширали</span><span class="sec__w">1. Veselka Dilyanova · 0:52:37</span></summary>
+<div class="tbl"><table><thead><tr><th class="c-pl">Място</th><th class="c-nm">Бегач</th><th class="c-bib">№</th><th class="c-t">Време</th><th class="c-gap">Изоставане</th><th class="c-pace">Темпо, мин/км</th></tr></thead><tbody><tr class="is-pod"><td class="c-pl"><span class="pl m-g">1</span></td><td class="c-nm"><a href="#">Veselka Dilyanova</a></td><td class="c-bib">261</td><td class="c-t"><b>0:52:37</b><span class="gap"></span></td><td class="c-gap">-</td><td class="c-pace">5:15</td></tr><tr class="is-pod"><td class="c-pl"><span class="pl m-s">2</span></td><td class="c-nm"><a href="#">Dessy Tabakova</a></td><td class="c-bib">11</td><td class="c-t"><b>0:52:55</b><span class="gap">+0:18</span></td><td class="c-gap">+0:18</td><td class="c-pace">5:17</td></tr><tr class="is-pod"><td class="c-pl"><span class="pl m-b">3</span></td><td class="c-nm"><a href="#">Radostina Koleda</a></td><td class="c-bib">19</td><td class="c-t"><b>0:53:59</b><span class="gap">+1:22</span></td><td class="c-gap">+1:22</td><td class="c-pace">5:23</td></tr><tr class=""><td class="c-pl"><span class="pl ">4</span></td><td class="c-nm"><a href="#">Ели Миленова</a></td><td class="c-bib">247</td><td class="c-t"><b>0:56:49</b><span class="gap">+4:12</span></td><td class="c-gap">+4:12</td><td class="c-pace">5:40</td></tr><tr class=""><td class="c-pl"><span class="pl ">5</span></td><td class="c-nm"><a href="#">Veselka Velikova</a><span class="tm">Софийски планински клуб</span></td><td class="c-bib">259</td><td class="c-t"><b>1:02:09</b><span class="gap">+9:32</span></td><td class="c-gap">+9:32</td><td class="c-pace">6:12</td></tr><tr class=""><td class="c-pl"><span class="pl ">6</span></td><td class="c-nm"><a href="#">Весела Герасимова</a></td><td class="c-bib">199</td><td class="c-t"><b>1:21:09</b><span class="gap">+28:32</span></td><td class="c-gap">+28:32</td><td class="c-pace">8:06</td></tr><tr class=""><td class="c-pl"><span class="pl ">7</span></td><td class="c-nm"><a href="#">Антония Гърчева</a><span class="tm">T&amp;amp;T</span></td><td class="c-bib">244</td><td class="c-t"><b>1:25:25</b><span class="gap">+32:48</span></td><td class="c-gap">+32:48</td><td class="c-pace">8:32</td></tr><tr class=""><td class="c-pl"><span class="pl ">8</span></td><td class="c-nm"><a href="#">Росица Боевска</a></td><td class="c-bib">145</td><td class="c-t"><b>1:25:58</b><span class="gap">+33:21</span></td><td class="c-gap">+33:21</td><td class="c-pace">8:35</td></tr><tr class=""><td class="c-pl"><span class="pl ">9</span></td><td class="c-nm"><a href="#">Velina Krasteva</a><span class="tm">За Една от 8</span></td><td class="c-bib">250</td><td class="c-t"><b>1:30:31</b><span class="gap">+37:54</span></td><td class="c-gap">+37:54</td><td class="c-pace">9:03</td></tr><tr class=""><td class="c-pl"><span class="pl ">10</span></td><td class="c-nm"><a href="#">Christina Nesterova</a><span class="tm">Jumping Chicas</span></td><td class="c-bib">246</td><td class="c-t"><b>1:39:54</b><span class="gap">+47:17</span></td><td class="c-gap">+47:17</td><td class="c-pace">9:59</td></tr><tr class=""><td class="c-pl"><span class="pl ">11</span></td><td class="c-nm"><a href="#">Зорница Райкова</a></td><td class="c-bib">256</td><td class="c-t"><b>1:40:51</b><span class="gap">+48:14</span></td><td class="c-gap">+48:14</td><td class="c-pace">10:05</td></tr></tbody></table></div></details>
+
+  <section class="how">
+    <h2>Какво се променя</h2>
+    <ul>
+      <li><b>Заглавие на български и по-ясно:</b> „Buhovo Half Marathon 2026“ с ред под него: дата, брой финиширали, дистанции. Сега горе пише английското заглавие на публикацията „…'26 - Results“.</li>
+      <li><b>Колоните на български:</b> Място, Бегач, №, Време, Изоставане, Темпо.</li>
+      <li><b>Име и фамилия в една клетка</b>, с линк към профила на бегача в „Бегаческа статистика“. Отборът е на втори ред, по-дребно, вместо отделна полупразна колона.</li>
+      <li><b>Подиумът се вижда:</b> златно, сребърно и бронзово кръгче за местата 1–3.</li>
+      <li><b>Нови колони:</b> „Изоставане“ от победителя и „Темпо“ в мин/км, сметнати от времето. Протоколите не се променят.</li>
+      <li><b>DNF</b> е най-отдолу, в сиво, с етикет вместо време.</li>
+      <li><b>Разделите са карти</b> с броя финиширали и победителя, видими и когато са затворени.</li>
+      <li><b>„Намери себе си“:</b> пишеш име или отбор, отварят се разделите с попадения и редът се оцветява.</li>
+      <li><b>На телефон</b> няма хоризонтално превъртане: място, име с отбора, време с изоставането отдолу. Номерът и темпото се скриват.</li>
+      <li><b>Поправка:</b> сега на телефон полето „Състезание“ излиза извън екрана (страницата е 401 px при 375 px екран). Ще го оправя при всички случаи.</li>
+    </ul>
+    <h2>Въпроси към теб</h2>
+    <ol>
+      <li>Колоната „№“ да остане ли? На телефон я скривам.</li>
+      <li>„Темпо“ ти харесва ли? За планинско бягане е по-малко показателно от времето, но бегачите го гледат.</li>
+      <li>Да слагам ли линк към профила на всяко име?</li>
+    </ol>
+  </section>
+</main>
+
+<script>
+(function(){
+  var q=document.getElementById('q'), secs=[].slice.call(document.querySelectorAll('.sec'));
+  q.addEventListener('input',function(){
+    var v=q.value.trim().toLowerCase();
+    secs.forEach(function(s){
+      var hit=false;
+      s.querySelectorAll('tbody tr').forEach(function(tr){
+        var m=v.length>=2 && tr.querySelector('.c-nm').textContent.toLowerCase().indexOf(v)>-1;
+        tr.classList.toggle('is-hit',m); hit=hit||m;
+      });
+      if(v.length>=2){ s.open=hit; }
+    });
+  });
+  document.querySelectorAll('[data-open]').forEach(function(b){
+    b.addEventListener('click',function(){ var o=b.dataset.open==='all'; secs.forEach(function(s){s.open=o;}); });
+  });
+})();
+</script>
