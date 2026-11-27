@@ -8343,7 +8343,12 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .tsr-ach__locked li.is-off {
-	opacity: 0.7;
+	border-color: var(--tsr-border);
+	background:   var(--tsr-bg);
+}
+
+.tsr-ach__locked li.is-off .tsr-ach__lring {
+	opacity: 0.5;
 }
 
 .tsr-ach__locked b {
