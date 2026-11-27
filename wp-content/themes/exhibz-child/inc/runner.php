@@ -114,7 +114,7 @@ add_action( 'wp_enqueue_scripts', static function (): void {
 	}
 	$dir = get_stylesheet_directory();
 	$uri = get_stylesheet_directory_uri();
-	foreach ( array( 'runner-search', 'runner-profile' ) as $name ) {
+	foreach ( array( 'runner-search', 'runner-profile', 'runner-compare' ) as $name ) {
 		wp_enqueue_script( 'tsr-' . $name, "{$uri}/js/{$name}.js", array(), (string) filemtime( "{$dir}/js/{$name}.js" ), array( 'in_footer' => true, 'strategy' => 'defer' ) );
 	}
 }, 25 );
@@ -335,6 +335,247 @@ function tsr_runner_overview_print( string $index_url ): void {
 	<?php
 }
 
+// ── Lookup (moved from page-runner.php so the comparison can reuse it) ───────
+
+const TSR_RUNNER_MAX_ROWS    = 500; // more matching rows than this → ask to refine
+const TSR_RUNNER_MAX_CHOICES = 50;  // names shown in the "which runner?" list
+
+/**
+ * Lightweight guess of a runner's gender from Bulgarian first-name
+ * morphology: names ending in "а"/"я" are overwhelmingly female, everything
+ * else is treated as male. Known exceptions exist (e.g. "Никола", "Илия"
+ * are male names ending in "а"). This is a tie-breaker for duplicate-post
+ * dedup, not an authoritative gender field (the schema has none), so a rare
+ * misclassification only affects which of two IDENTICAL rows is shown.
+ *
+ * @return string 'M' or 'F'; '' only when the name is empty.
+ */
+function tsr_guess_runner_gender( string $first_name ): string {
+	$first_name = trim( $first_name );
+	if ( '' === $first_name ) {
+		return '';
+	}
+	$last_char = mb_strtolower( mb_substr( $first_name, -1, 1, 'UTF-8' ), 'UTF-8' );
+	return in_array( $last_char, array( 'а', 'я' ), true ) ? 'F' : 'M';
+}
+
+/**
+ * Find one runner's starts for a search query.
+ *
+ * Searches every _tsr_result_set JSON (narrowed by the cached name index,
+ * audit H3) for rows whose first + last name (either order, or any merged
+ * spelling) contains the query. An exact full-name match wins; several
+ * different names give `choices` instead of merging different people
+ * (audit H4). Byte-identical duplicate tables (same `_tsr_names_sha256`,
+ * different category label, e.g. Palakaria 10.7КМ under both Жени and МЪЖЕ)
+ * resolve to one row: the post whose detected gender matches the runner's
+ * guessed gender, else the lowest post ID.
+ *
+ * Each candidate also carries, from the same decoded table, the finishers
+ * placed just before and after (`prev`/`next`: [canonical name, seconds])
+ * and every canonical name in the table (`mates`), for the comparison.
+ *
+ * @return array{error:string, too_many:bool, choices:list<array{name:string,starts:int}>, more:int, final:list<array<string,mixed>>}
+ */
+function tsr_runner_find( string $query ): array {
+	$q   = mb_strtolower( trim( (string) preg_replace( '/\s+/u', ' ', $query ) ) );
+	$out = array( 'error' => '', 'too_many' => false, 'choices' => array(), 'more' => 0, 'final' => array() );
+	if ( mb_strlen( $q ) < 3 ) {
+		$out['error'] = 'Въведете поне 3 знака.';
+		return $out;
+	}
+	if ( count( explode( ' ', $q ) ) < 2 ) {
+		$out['error'] = 'Въведете име и фамилия (поне две думи), например „Иван Иванов".';
+		return $out;
+	}
+
+	$name_index = tsr_runner_name_index();
+	$match_ids  = array();
+	foreach ( get_posts( array(
+		'post_type'      => 'ts_result',
+		'posts_per_page' => -1,
+		'post_status'    => 'publish',
+		'fields'         => 'ids',
+	) ) as $id ) {
+		if ( isset( $name_index[ $id ] ) && false !== mb_strpos( $name_index[ $id ], $q ) ) {
+			$match_ids[] = (int) $id;
+		}
+	}
+	_prime_post_caches( $match_ids, false, true );
+
+	$cands = array();
+	foreach ( $match_ids as $post_id ) {
+		$post = get_post( $post_id );
+		$raw  = $post ? get_post_meta( $post_id, '_tsr_result_set', true ) : '';
+		if ( '' === $raw ) {
+			continue;
+		}
+		$data = json_decode( $raw, true );
+		if ( ! isset( $data['rows'] ) || ! is_array( $data['rows'] ) ) {
+			continue;
+		}
+		$hash  = (string) get_post_meta( $post_id, '_tsr_names_sha256', true );
+		// Meta first (canonical, set by backfill-meta), heuristics as
+		// fallback, same precedence as page-rezultati.php.
+		$year  = (int) get_post_meta( $post_id, '_tsr_season', true )
+			?: ( tsr_title_year( $post->post_title )
+				?? tsr_slug_year( tsr_slug_base( $post ) )
+				?? 0 );
+		$event = (string) get_post_meta( $post_id, '_tsr_event_base', true )
+			?: tsr_event_base_name( $post->post_title )
+			?: $post->post_title;
+		$dist  = tsr_dist_label_from_title( $post->post_title );
+		$idx   = tsr_results_index()[ $post_id ] ?? array();
+
+		// Field size, finishers by place and every name in the table.
+		$fin_n    = 0;
+		$by_place = array();
+		$names    = array();
+		foreach ( $data['rows'] as $row ) {
+			if ( ! is_array( $row ) ) {
+				continue;
+			}
+			$canon = tsr_runner_canonical( trim( (string) preg_replace( '/\s+/u', ' ', ( $row['first_name'] ?? '' ) . ' ' . ( $row['last_name'] ?? '' ) ) ) );
+			if ( '' !== $canon ) {
+				$names[] = $canon;
+			}
+			if ( 'FIN' === ( $row['status'] ?? '' ) ) {
+				++$fin_n;
+				if ( isset( $row['place'] ) && is_int( $row['place'] ) && '' !== $canon ) {
+					$by_place[ $row['place'] ] ??= array( $canon, tsr_runner_seconds( (string) ( $row['finish_time'] ?? '' ) ) );
+				}
+			}
+		}
+
+		foreach ( $data['rows'] as $row ) {
+			if ( ! is_array( $row ) ) {
+				continue;
+			}
+			$fn    = (string) ( $row['first_name'] ?? '' );
+			$ln    = (string) ( $row['last_name'] ?? '' );
+			$fl    = mb_strtolower( trim( $fn . ' ' . $ln ) );
+			$lf    = mb_strtolower( trim( $ln . ' ' . $fn ) );
+			// An aliased spelling matches, and is shown, as its canonical name (M2).
+			$full  = trim( $fn . ' ' . $ln );
+			$canon = tsr_runner_canonical( $full );
+			if ( $canon !== $full ) {
+				$full = $canon;
+				$fl   = mb_strtolower( $canon );
+				$lf   = $fl;
+			}
+			// A merged runner (Cyrillic + Latin spellings) is found under any spelling.
+			$hit   = false;
+			$whole = false;
+			foreach ( array_merge( array( $fl, $lf ), tsr_runner_spellings( $full ) ) as $h ) {
+				if ( false !== mb_strpos( $h, $q ) ) {
+					$hit   = true;
+					$whole = $whole || $h === $q;
+				}
+			}
+			if ( ! $hit ) {
+				continue;
+			}
+			if ( count( $cands ) >= TSR_RUNNER_MAX_ROWS ) {
+				$out['too_many'] = true;
+				return $out;
+			}
+			$status  = (string) ( $row['status'] ?? '' );
+			$place   = ( isset( $row['place'] ) && is_int( $row['place'] ) ) ? $row['place'] : null;
+			$placed  = 'FIN' === $status && null !== $place;
+			$cands[] = array(
+				'fl'      => $fl,
+				'whole'   => $whole,
+				'full'    => $full,
+				'post_id' => $post_id,
+				'hash'    => '' !== $hash ? $hash : null,
+				'gender'  => tsr_race_gender( $post ),
+				'name'    => $fn,
+				'year'    => $year,
+				'event'   => $event,
+				'dist'    => $dist,
+				'place'   => $place,
+				'time'    => (string) ( $row['finish_time'] ?? '' ),
+				'status'  => $status,
+				'url'     => get_permalink( $post ),
+				'n'       => $fin_n,
+				'km'      => (string) ( $idx['km'] ?? '' ),
+				'series'  => (string) ( $idx['series'] ?? '' ),
+				'cat'     => (string) get_post_meta( $post_id, '_tsr_distance_cat', true ),
+				'team'    => trim( (string) ( $row['team'] ?? '' ) ),
+				'prev'    => $placed ? ( $by_place[ $place - 1 ] ?? null ) : null,
+				'next'    => $placed ? ( $by_place[ $place + 1 ] ?? null ) : null,
+				'mates'   => $names,
+			);
+		}
+	}
+
+	// An exact full-name match (either order) wins; otherwise several
+	// different names → let the visitor choose.
+	$exact = array_values( array_filter( $cands, static fn( array $c ): bool => $c['whole'] ) );
+	if ( array() !== $exact ) {
+		$cands = $exact;
+	} else {
+		$people = array();
+		foreach ( $cands as $c ) {
+			$people[ $c['fl'] ] ??= array( 'name' => $c['full'], 'starts' => 0 );
+			++$people[ $c['fl'] ]['starts'];
+		}
+		if ( count( $people ) > 1 ) {
+			usort( $people, static fn( array $a, array $b ): int => array( $b['starts'], $a['name'] ) <=> array( $a['starts'], $b['name'] ) );
+			$out['choices'] = array_slice( $people, 0, TSR_RUNNER_MAX_CHOICES );
+			$out['more']    = max( 0, count( $people ) - TSR_RUNNER_MAX_CHOICES );
+			return $out;
+		}
+	}
+
+	// Resolve duplicate-hash groups to one candidate each.
+	$by_hash = array();
+	foreach ( $cands as $c ) {
+		if ( null === $c['hash'] ) {
+			$out['final'][] = $c;
+		} else {
+			$by_hash[ $c['hash'] ][] = $c;
+		}
+	}
+	foreach ( $by_hash as $group ) {
+		if ( count( $group ) > 1 ) {
+			$guess = tsr_guess_runner_gender( $group[0]['name'] );
+			$rank  = static fn( array $c ): array => array( ( '' !== $guess && $c['gender'] === $guess ) ? 0 : 1, $c['post_id'] );
+			usort( $group, static fn( array $a, array $b ): int => $rank( $a ) <=> $rank( $b ) );
+		}
+		$out['final'][] = $group[0];
+	}
+	return $out;
+}
+
+/**
+ * Runners met most often: other names in the same result tables, counted
+ * once per race (event + year).
+ *
+ * @param list<array<string,mixed>> $final tsr_runner_find()['final'].
+ * @return list<array{0:string,1:int}> [ name, races together ], most first.
+ */
+function tsr_runner_mates( array $final, string $self, int $limit = 5 ): array {
+	$seen  = array();
+	$count = array();
+	foreach ( $final as $c ) {
+		$race = tsr_runner_event_name( (string) $c['event'] ) . '|' . $c['year'];
+		foreach ( $c['mates'] as $m ) {
+			if ( $m === $self || isset( $seen[ $m ][ $race ] ) ) {
+				continue;
+			}
+			$seen[ $m ][ $race ] = true;
+			$count[ $m ]         = ( $count[ $m ] ?? 0 ) + 1;
+		}
+	}
+	$out = array();
+	foreach ( $count as $m => $n ) {
+		$out[] = array( (string) $m, $n );
+	}
+	usort( $out, static fn( array $a, array $b ): int => array( $b[1], $a[0] ) <=> array( $a[1], $b[0] ) );
+	return array_slice( $out, 0, $limit );
+}
+
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
 /** One name per race across its spellings over the years ("The Chrismas Run", "GOLYAM SECHKO RUN"). */
@@ -451,6 +692,7 @@ function tsr_runner_rows( array $cands ): array {
 		$km    = (float) $c['km'];
 		$fin   = 'FIN' === $c['status'];
 		$sec   = tsr_runner_seconds( (string) $c['time'] );
+		$sec   = ( null !== $sec && $sec > 0 ) ? $sec : null; // a 0:00:00 in the table is no time
 		// The same result in two tables of one race (a republished table) is one start.
 		$dup = implode( '|', array( $event, $year, $km, (string) $c['place'], (string) $c['time'], $c['status'] ) );
 		if ( isset( $seen[ $dup ] ) ) {
@@ -481,6 +723,8 @@ function tsr_runner_rows( array $cands ): array {
 			'url'    => (string) $c['url'],
 			'odd'    => false,
 			'pr'     => false,
+			'prev'   => $c['prev'] ?? null,
+			'next'   => $c['next'] ?? null,
 		);
 	}
 	usort( $rows, static fn( array $a, array $b ): int => array( $a['order'], $a['id'] ) <=> array( $b['order'], $b['id'] ) );
@@ -559,9 +803,11 @@ function tsr_runner_standing( string $name, int $season ): ?array {
 /**
  * Print the whole profile.
  *
- * @param list<array<string, mixed>> $rows tsr_runner_rows().
+ * @param list<array<string, mixed>> $rows  tsr_runner_rows().
+ * @param list<array{0:string,1:int}>  $mates tsr_runner_mates(): offered first in "Сравни".
  */
-function tsr_runner_profile_print( string $name, array $rows ): void {
+function tsr_runner_profile_print( string $name, array $rows, array $mates = array(), string $index_url = '' ): void {
+	$page = (string) get_permalink();
 	$fins   = array_values( array_filter( $rows, static fn( array $r ): bool => $r['fin'] ) );
 	$clean  = array_values( array_filter( $fins, static fn( array $r ): bool => ! $r['odd'] ) );
 	$years  = array_values( array_unique( array_column( $rows, 'year' ) ) );
@@ -664,6 +910,8 @@ function tsr_runner_profile_print( string $name, array $rows ): void {
 			}
 			?>
 		</div>
+
+		<?php tsr_runner_compare_picker( $name, 'vs', 'С кого да сравня ' . explode( ' ', $name )[0] . '?', $mates, $page, $index_url, array() ); ?>
 	</section>
 
 	<div class="tsr-rp-grid">
@@ -953,6 +1201,25 @@ function tsr_runner_profile_print( string $name, array $rows ): void {
 							<?php if ( null !== $r['pct'] ) : ?>
 								<div class="tsr-rp-bar" role="img" aria-label="<?php echo esc_attr( 'Пред ' . $r['pct'] . '% от финиширалите' ); ?>"><i style="width:<?php echo (int) max( 2, $r['pct'] ); ?>%"></i></div>
 							<?php endif; ?>
+							<?php
+							// Owner 2026-11-27: compare with the finisher just ahead / just behind.
+							$nb = array();
+							foreach ( array( 'prev' => 'Пред теб', 'next' => 'След теб' ) as $side => $label ) {
+								$o = $r[ $side ];
+								if ( is_array( $o ) && $o[0] !== $name ) {
+									$gap  = ( null !== $r['sec'] && null !== $o[1] && $o[1] > 0 ) ? tsr_runner_gap( $o[1] - $r['sec'] ) : '';
+									$nb[] = sprintf(
+										'<a class="tsr-cmp-chip" href="%s" rel="nofollow">⇄ %s: <span>%s</span></a>',
+										esc_url( add_query_arg( array( 'runner' => rawurlencode( $name ), 'vs' => rawurlencode( $o[0] ) ), $page ) ),
+										esc_html( $label ),
+										esc_html( $o[0] . ( '' !== $gap ? ', ' . $gap : '' ) )
+									);
+								}
+							}
+							if ( array() !== $nb ) {
+								echo '<div class="tsr-rp-run__vs">' . implode( '', $nb ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped above.
+							}
+							?>
 						</div>
 					<?php endforeach; ?>
 				</details>

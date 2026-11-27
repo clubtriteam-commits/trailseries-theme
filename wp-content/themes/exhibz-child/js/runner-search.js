@@ -10,11 +10,11 @@
  */
 ( function () {
 	'use strict';
-	var form = document.querySelector( '[data-tsr-runner-search]' );
-	if ( ! form || ! window.fetch ) {
+	var forms = document.querySelectorAll( '[data-tsr-runner-search]' );
+	if ( ! forms.length || ! window.fetch ) {
 		return;
 	}
-	var input = form.querySelector( 'input[name="runner"]' );
+	var indexUrl = forms[0].dataset.index;
 	var C2L = { 'а': 'a', 'б': 'b', 'в': 'v', 'г': 'g', 'д': 'd', 'е': 'e', 'ж': 'zh', 'з': 'z', 'и': 'i', 'й': 'y', 'к': 'k', 'л': 'l', 'м': 'm', 'н': 'n', 'о': 'o', 'п': 'p', 'р': 'r', 'с': 's', 'т': 't', 'у': 'u', 'ф': 'f', 'х': 'h', 'ц': 'ts', 'ч': 'ch', 'ш': 'sh', 'щ': 'sht', 'ъ': 'a', 'ь': 'y', 'ю': 'yu', 'я': 'ya', 'ѝ': 'i' };
 	var FOLDS = [ [ 'sch', 'sh' ], [ 'kh', 'h' ], [ 'ph', 'f' ], [ 'w', 'v' ], [ 'x', 'ks' ], [ 'q', 'k' ], [ 'dzh', 'j' ], [ 'dj', 'j' ], [ 'zh', 'j' ], [ 'tz', 'c' ], [ 'ts', 'c' ], [ 'ou', 'u' ], [ 'y', 'i' ], [ 'ck', 'k' ] ];
 
@@ -43,7 +43,7 @@
 	var people = null, loading = null;
 	function load() {
 		if ( ! loading ) {
-			loading = fetch( form.dataset.index, { credentials: 'omit' } )
+			loading = fetch( indexUrl, { credentials: 'omit' } )
 				.then( function ( r ) { return r.ok ? r.json() : []; } )
 				.then( function ( list ) {
 					people = list.map( function ( e ) {
@@ -75,10 +75,16 @@
 		return out.slice( 0, 8 ).map( function ( o ) { return o.p; } );
 	}
 
-	// ── UI: ARIA combobox ──────────────────────────────────────────────
+	// ── UI: ARIA combobox, one per form (the main search and the compare pickers) ──
+	Array.prototype.forEach.call( forms, setup );
+	function setup( form, fi ) {
+	// The compare pickers mark their visible field; the main search is input[name=runner].
+	var input = form.querySelector( '[data-tsr-rs-input]' ) || form.querySelector( 'input[name="runner"]' );
+	var pre = 'tsr-rs' + ( fi ? fi : '' );
+	if ( ! input ) { return; }
 	var list = document.createElement( 'ul' );
 	list.className = 'tsr-rs-list';
-	list.id = 'tsr-rs-list';
+	list.id = pre + '-list';
 	list.setAttribute( 'role', 'listbox' );
 	list.setAttribute( 'aria-label', 'Бегачи' );
 	list.hidden = true;
@@ -120,7 +126,7 @@
 		results.forEach( function ( p, i ) {
 			var li = document.createElement( 'li' ), main = document.createElement( 'span' ), count = document.createElement( 'span' );
 			li.className = 'tsr-rs-opt';
-			li.id = 'tsr-rs-opt-' + i;
+			li.id = pre + '-opt-' + i;
 			li.setAttribute( 'role', 'option' );
 			li.setAttribute( 'aria-selected', 'false' );
 			main.appendChild( text( 'span', 'tsr-rs-opt__name', p.name ) );
@@ -141,7 +147,7 @@
 		if ( list.hidden || ! results.length ) { return; }
 		active = ( active + d + results.length ) % results.length;
 		Array.prototype.forEach.call( list.children, function ( li, i ) { li.setAttribute( 'aria-selected', i === active ? 'true' : 'false' ); } );
-		input.setAttribute( 'aria-activedescendant', 'tsr-rs-opt-' + active );
+		input.setAttribute( 'aria-activedescendant', pre + '-opt-' + active );
 		list.children[ active ].scrollIntoView( { block: 'nearest' } );
 	}
 	function pick( i ) {
@@ -171,4 +177,5 @@
 	document.addEventListener( 'click', function ( e ) { if ( ! form.contains( e.target ) ) { close(); } } );
 	// A profile is open: do not reopen the list over it until the visitor types.
 	if ( input.value ) { input.dataset.opened = '1'; }
+	}
 }() );

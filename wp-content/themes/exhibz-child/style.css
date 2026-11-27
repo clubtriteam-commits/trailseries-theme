@@ -7418,3 +7418,610 @@ h1, h2, h3, h4, h5, h6 {
 	.tsr-rs-yrs span:nth-child(even) { visibility: hidden; }
 	.tsr-rs-col em { display: none; }
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   /runner/ comparison (owner-approved mockup 2026-11-27,
+   docs/mockups/runner-compare.html; markup in inc/runner-compare.php).
+   Runner A blue, B orange, C green: dark shade on white, light on navy.
+   ══════════════════════════════════════════════════════════════════════════ */
+.tsr-cmp-head,
+.tsr-cmp {
+	--tsr-cmp-a:    var(--tsr-blue-dk);
+	--tsr-cmp-b:    var(--tsr-orange);
+	--tsr-cmp-c:    #15803d;
+	--tsr-cmp-a-lt: #38c3ee;
+	--tsr-cmp-b-lt: #f5874f;
+	--tsr-cmp-c-lt: #4ade80;
+}
+
+.tsr-cmp-dot {
+	display:       inline-block;
+	flex:          0 0 auto;
+	width:         0.65rem;
+	height:        0.65rem;
+	border-radius: 50%;
+	vertical-align: 0.02em;
+}
+
+.tsr-cmp-dot.is-a { background: var(--tsr-cmp-a); }
+.tsr-cmp-dot.is-b { background: var(--tsr-cmp-b); }
+.tsr-cmp-dot.is-c { background: var(--tsr-cmp-c); }
+.tsr-cmp-head .tsr-cmp-dot.is-a { background: var(--tsr-cmp-a-lt); }
+.tsr-cmp-head .tsr-cmp-dot.is-b { background: var(--tsr-cmp-b-lt); }
+.tsr-cmp-head .tsr-cmp-dot.is-c { background: var(--tsr-cmp-c-lt); }
+
+/* ── "Сравни с друг бегач" (profile header and the +1 slot) ── */
+.tsr-cmp-open {
+	margin-top: 1rem;
+}
+
+.tsr-cmp-btn {
+	display:       inline-flex;
+	align-items:   center;
+	gap:           0.5rem;
+	min-height:    44px;
+	padding:       0 1.1rem;
+	border:        1.5px solid rgba(255, 255, 255, 0.35);
+	border-radius: 999px;
+	background:    rgba(255, 255, 255, 0.06);
+	color:         var(--tsr-white);
+	font-weight:   600;
+	font-size:     0.95rem;
+	cursor:        pointer;
+	list-style:    none;
+}
+
+.tsr-cmp-btn::-webkit-details-marker {
+	display: none;
+}
+
+.tsr-cmp-btn:hover,
+.tsr-cmp-open[open] .tsr-cmp-btn {
+	border-color: var(--tsr-blue);
+	background:   rgba(0, 170, 221, 0.15);
+}
+
+.tsr-cmp-btn:focus-visible {
+	outline:        3px solid var(--tsr-blue);
+	outline-offset: 2px;
+}
+
+.tsr-cmp-pick {
+	max-width:     34rem;
+	margin-top:    0.75rem;
+	padding:       0.9rem;
+	border-radius: 16px;
+	background:    var(--tsr-white);
+	color:         var(--tsr-text);
+}
+
+.tsr-cmp-form.tsr-runner-search {
+	margin: 0;
+}
+
+.tsr-cmp-pick__l {
+	flex:        1 0 100%;
+	font-weight: 600;
+	font-size:   0.9rem;
+}
+
+.tsr-cmp-pick__h {
+	margin:         0.85rem 0 0.3rem;
+	font-size:      0.72rem;
+	font-weight:    700;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	color:          var(--tsr-muted);
+}
+
+.tsr-cmp-mates {
+	display:    grid;
+	gap:        0.2rem;
+	margin:     0;
+	padding:    0;
+	list-style: none;
+}
+
+.tsr-cmp-mates a {
+	display:         flex;
+	align-items:     center;
+	justify-content: space-between;
+	gap:             0.75rem;
+	min-height:      48px;
+	padding:         0.45rem 0.7rem;
+	border-radius:   10px;
+	color:           var(--tsr-text);
+	text-decoration: none;
+}
+
+.tsr-cmp-mates a:hover,
+.tsr-cmp-mates a:focus-visible {
+	background: #e0f1f8;
+}
+
+.tsr-cmp-mates b {
+	font-weight: 600;
+}
+
+.tsr-cmp-mates span {
+	font-size:  0.8rem;
+	color:      var(--tsr-muted);
+	text-align: right;
+}
+
+/* ── history: compare with the finisher ahead / behind ── */
+.tsr-rp-run__vs {
+	display:     flex;
+	flex-wrap:   wrap;
+	gap:         0.35rem;
+	grid-column: 1 / -1;
+	margin-top:  0.3rem;
+}
+
+.tsr-cmp-chip {
+	display:         inline-flex;
+	align-items:     center;
+	min-height:      32px;
+	padding:         0 0.7rem;
+	border:          1px solid var(--tsr-border);
+	border-radius:   999px;
+	background:      var(--tsr-bg);
+	color:           var(--tsr-blue-dk);
+	font-size:       0.78rem;
+	font-weight:     600;
+	text-decoration: none;
+}
+
+.tsr-cmp-chip span {
+	margin-left: 0.25rem;
+	font-weight: 500;
+	color:       var(--tsr-muted);
+}
+
+.tsr-cmp-chip:hover,
+.tsr-cmp-chip:focus-visible {
+	border-color: var(--tsr-blue-dk);
+}
+
+/* ── header ── */
+.tsr-cmp-names {
+	display:               grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap:                   0.6rem;
+	margin-top:            0.5rem;
+}
+
+.tsr-cmp-who {
+	min-width:     0;
+	padding:       0.7rem 0.85rem;
+	border:        1px solid rgba(255, 255, 255, 0.12);
+	border-top:    3px solid var(--k);
+	border-radius: 12px;
+	background:    rgba(255, 255, 255, 0.06);
+}
+
+.tsr-cmp-who.is-a { --k: var(--tsr-cmp-a-lt); }
+.tsr-cmp-who.is-b { --k: var(--tsr-cmp-b-lt); }
+.tsr-cmp-who.is-c { --k: var(--tsr-cmp-c-lt); }
+
+.tsr-cmp-who h2 {
+	margin:        0;
+	font-size:     clamp(1.05rem, 3vw, 1.5rem);
+	line-height:   1.15;
+	overflow-wrap: anywhere;
+}
+
+.tsr-cmp-who h2 a {
+	color:           var(--tsr-white);
+	text-decoration: none;
+}
+
+.tsr-cmp-who h2 a:hover,
+.tsr-cmp-who h2 a:focus-visible {
+	text-decoration: underline;
+}
+
+.tsr-cmp-who p {
+	margin:    0.25rem 0 0;
+	font-size: 0.8rem;
+	color:     #c6d2e3;
+}
+
+.tsr-cmp-who__x {
+	display:   inline-block;
+	margin-top: 0.3rem;
+	font-size: 0.78rem;
+	color:     #9fb0c7;
+}
+
+.tsr-cmp-who__x:hover {
+	color: var(--tsr-white);
+}
+
+.tsr-cmp-add {
+	min-width:     0;
+	padding:       0.6rem;
+	border:        1.5px dashed rgba(255, 255, 255, 0.35);
+	border-radius: 12px;
+}
+
+.tsr-cmp-add .tsr-cmp-open {
+	margin: 0;
+}
+
+.tsr-cmp-add .tsr-cmp-pick {
+	position: relative;
+	z-index:  5;
+}
+
+.tsr-cmp-pairs {
+	display:    grid;
+	gap:        0.5rem;
+	margin-top: 1rem;
+}
+
+.tsr-cmp-pair {
+	display:               grid;
+	grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+	align-items:           center;
+	gap:                   0.75rem;
+	padding:               0.6rem 0.9rem;
+	border:                1px solid rgba(255, 255, 255, 0.12);
+	border-radius:         12px;
+	background:            rgba(255, 255, 255, 0.07);
+}
+
+.tsr-cmp-pair__n {
+	display:     flex;
+	align-items: center;
+	gap:         0.4rem;
+	min-width:   0;
+	font-size:   0.9rem;
+	color:       #dbe4ef;
+	overflow-wrap: anywhere;
+}
+
+.tsr-cmp-pair__n:last-child {
+	justify-content: flex-end;
+	text-align:      right;
+}
+
+.tsr-cmp-pair__s {
+	font-family:          "Ubuntu", sans-serif;
+	font-size:            1.6rem;
+	font-weight:          700;
+	line-height:          1;
+	text-align:           center;
+	white-space:          nowrap;
+	font-variant-numeric: tabular-nums;
+}
+
+.tsr-cmp-pair__s small {
+	display:     block;
+	margin-top:  0.25rem;
+	font-family: "Geist", system-ui, sans-serif;
+	font-size:   0.7rem;
+	font-weight: 500;
+	white-space: normal;
+	color:       #9fb0c7;
+}
+
+/* ── common races ── */
+.tsr-cmp-tabs {
+	display:       flex;
+	flex-wrap:     wrap;
+	gap:           0.35rem;
+	margin-bottom: 0.5rem;
+}
+
+.tsr-cmp-tabs[hidden] {
+	display: none;
+}
+
+.tsr-cmp-tab {
+	display:       inline-flex;
+	align-items:   center;
+	gap:           0.25rem;
+	min-height:    36px;
+	padding:       0 0.8rem;
+	border:        1px solid var(--tsr-border);
+	border-radius: 999px;
+	background:    var(--tsr-white);
+	color:         var(--tsr-muted);
+	font-size:     0.8rem;
+	font-weight:   600;
+	cursor:        pointer;
+}
+
+.tsr-cmp-tab[aria-selected="true"] {
+	border-color: var(--tsr-navy);
+	background:   var(--tsr-navy);
+	color:        var(--tsr-white);
+}
+
+.tsr-cmp-tab:focus-visible {
+	outline:        3px solid var(--tsr-blue);
+	outline-offset: 2px;
+}
+
+.tsr-cmp-panel[hidden] {
+	display: none;
+}
+
+.tsr-cmp-panel__h {
+	margin:    0.75rem 0 0;
+	font-size: 0.95rem;
+}
+
+.has-tabs .tsr-cmp-panel__h {
+	display: none;
+}
+
+.tsr-cmp-empty {
+	margin:    0.5rem 0;
+	font-size: 0.9rem;
+	color:     var(--tsr-muted);
+}
+
+.tsr-cmp-race {
+	padding:    0.7rem 0;
+	border-top: 1px dashed var(--tsr-border);
+}
+
+.tsr-cmp-race:first-of-type {
+	border-top: 0;
+}
+
+.tsr-cmp-race__t {
+	display:         flex;
+	flex-wrap:       wrap;
+	justify-content: space-between;
+	gap:             0.25rem 0.5rem;
+	margin-bottom:   0.3rem;
+}
+
+.tsr-cmp-race__t a {
+	font-weight:     600;
+	color:           var(--tsr-text);
+	text-decoration: none;
+}
+
+.tsr-cmp-race__t a:hover,
+.tsr-cmp-race__t a:focus-visible {
+	color:           var(--tsr-blue-dk);
+	text-decoration: underline;
+}
+
+.tsr-cmp-race__t span {
+	font-size: 0.8rem;
+	color:     var(--tsr-muted);
+}
+
+.tsr-cmp-res {
+	display:               grid;
+	grid-template-columns: auto minmax(0, 1fr) auto auto;
+	align-items:           center;
+	gap:                   0.6rem;
+	padding:               0.15rem 0;
+	font-size:             0.88rem;
+	font-variant-numeric:  tabular-nums;
+}
+
+.tsr-cmp-res__n {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.tsr-cmp-res__t {
+	font-family: "Ubuntu", sans-serif;
+	font-weight: 700;
+	text-align:  right;
+}
+
+.tsr-cmp-res__t.is-best::after {
+	content:   " ✓";
+	font-size: 0.8rem;
+	color:     #15803d;
+}
+
+.tsr-cmp-res__p {
+	min-width:  7.5em;
+	font-size:  0.8rem;
+	text-align: right;
+	color:      var(--tsr-muted);
+}
+
+.tsr-cmp-res.is-off,
+.tsr-cmp-res.is-off .tsr-cmp-res__t {
+	color:       var(--tsr-muted);
+	font-weight: 500;
+}
+
+/* ── career bars ── */
+.tsr-cmp-met {
+	display: grid;
+	gap:     0.85rem;
+}
+
+.tsr-cmp-met__h {
+	margin-bottom: 0.2rem;
+	font-size:     0.85rem;
+	font-weight:   600;
+}
+
+.tsr-cmp-met__r {
+	display:               grid;
+	grid-template-columns: minmax(0, 1fr) 4.8em;
+	align-items:           center;
+	gap:                   0.5rem;
+	margin-top:            0.15rem;
+	font-size:             0.82rem;
+	font-variant-numeric:  tabular-nums;
+}
+
+.tsr-cmp-met__r b {
+	font-weight: 500;
+	text-align:  right;
+	color:       var(--tsr-muted);
+}
+
+.tsr-cmp-met__r b.is-best {
+	font-weight: 700;
+	color:       var(--tsr-text);
+}
+
+.tsr-cmp-met__t {
+	height:        8px;
+	overflow:      hidden;
+	border-radius: 999px;
+	background:    #eef1f4;
+}
+
+.tsr-cmp-met__t i {
+	display:       block;
+	height:        100%;
+	border-radius: 999px;
+}
+
+.tsr-cmp-met__t .is-a { background: var(--tsr-cmp-a); }
+.tsr-cmp-met__t .is-b { background: var(--tsr-cmp-b); }
+.tsr-cmp-met__t .is-c { background: var(--tsr-cmp-c); }
+
+/* ── starts per race ── */
+.tsr-cmp-scroll {
+	overflow-x: auto;
+}
+
+.tsr-cmp-tbl {
+	width:                100%;
+	margin:               0;
+	border-collapse:      collapse;
+	font-size:            0.88rem;
+	font-variant-numeric: tabular-nums;
+}
+
+.tsr-cmp-tbl th,
+.tsr-cmp-tbl td {
+	padding:    0.5rem 0.4rem;
+	border:     0;
+	border-top: 1px solid var(--tsr-border);
+	background: none;
+	text-align: center;
+	vertical-align: middle;
+}
+
+.tsr-cmp-tbl thead th {
+	border-top:     0;
+	font-size:      0.72rem;
+	font-weight:    700;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color:          var(--tsr-muted);
+	white-space:    nowrap;
+}
+
+.tsr-cmp-tbl th:first-child {
+	padding-left: 0;
+	text-align:   left;
+	font-weight:  600;
+	color:        var(--tsr-text);
+}
+
+.tsr-cmp-tbl thead th:first-child {
+	color: var(--tsr-muted);
+}
+
+.tsr-cmp-tbl td small {
+	display:   block;
+	margin-top: 0.15rem;
+	font-size: 0.72rem;
+	color:     var(--tsr-muted);
+	white-space: nowrap;
+}
+
+.tsr-cmp-tbl td.is-zero {
+	color: #9aa3ae;
+}
+
+.tsr-cmp-tbl tfoot th,
+.tsr-cmp-tbl tfoot td {
+	border-top:  2px solid var(--tsr-border);
+	font-weight: 700;
+}
+
+.tsr-cmp-tog {
+	color: var(--tsr-muted);
+}
+
+.tsr-cmp-pip {
+	display:         inline-flex;
+	align-items:     center;
+	justify-content: center;
+	min-width:       2rem;
+	height:          1.6rem;
+	padding:         0 0.4rem;
+	border-radius:   999px;
+	font-weight:     700;
+}
+
+.tsr-cmp-pip.is-a { background: #e0f1f8; color: var(--tsr-cmp-a); }
+.tsr-cmp-pip.is-b { background: #fbe9df; color: #a63c0b; }
+.tsr-cmp-pip.is-c { background: #dcf3e4; color: #166534; }
+
+/* ── records on shared courses ── */
+.tsr-cmp-prs {
+	display:    grid;
+	gap:        0;
+	margin:     0;
+	padding:    0;
+	list-style: none;
+}
+
+.tsr-cmp-prs li {
+	padding:    0.65rem 0;
+	border-top: 1px dashed var(--tsr-border);
+}
+
+.tsr-cmp-prs li:first-child {
+	border-top: 0;
+}
+
+.tsr-cmp-prs__c {
+	margin-bottom: 0.25rem;
+	font-weight:   600;
+}
+
+/* ── form by year ── */
+.tsr-cmp-chart {
+	display: block;
+	width:   100%;
+	height:  auto;
+}
+
+.tsr-cmp-chart text {
+	font-size: 11px;
+	fill:      var(--tsr-muted);
+}
+
+.tsr-cmp .tsr-rp-legend li {
+	display:     inline-flex;
+	align-items: center;
+	gap:         0.35rem;
+}
+
+@media (max-width: 600px) {
+	.tsr-cmp-names {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.tsr-cmp-res {
+		grid-template-columns: auto minmax(0, 1fr) auto;
+	}
+
+	.tsr-cmp-res__p {
+		grid-column: 2 / -1;
+		min-width:   0;
+		margin-top:  -0.3rem;
+		text-align:  left;
+	}
+}

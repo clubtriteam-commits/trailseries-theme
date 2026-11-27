@@ -1,0 +1,375 @@
+<title>Сравнение на бегачи</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Ubuntu:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: same shell as the live runner profile. Navy hero with the runners side by side, white cards on grey. Runner A blue, B orange, C green, everywhere. */
+:root{
+  --blue:#00aadd;--blue-dk:#00739c;--navy:#0a1628;--navy-2:#0d2040;
+  --a:#00739c;--b:#c4480f;--c:#15803d;
+  --a-lt:#38c3ee;--b-lt:#f5874f;--c-lt:#4ade80;
+  --a-soft:#e0f1f8;
+  --text:#111827;--muted:#5b6472;--bg:#f2f4f7;--white:#fff;--border:#e2e6ea;--track:#eef1f4;
+  --note-bg:#fff7ed;--note-bd:#fed7aa;--note-fg:#7c2d12;
+  --radius:18px;
+  --f-head:Ubuntu,Geist,system-ui,sans-serif;--f-body:Geist,system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.5 var(--f-body)}
+h1,h2,h3{font-family:var(--f-head);margin:0;line-height:1.15;text-wrap:balance}
+a{color:var(--blue-dk)}
+.wrap{max-width:1100px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.num{font-variant-numeric:tabular-nums}
+.mock-note{background:var(--note-bg);border-bottom:1px solid var(--note-bd);color:var(--note-fg);font-size:.82rem;padding-block:.5rem;text-align:center}
+.mock-note .wrap{display:block}
+.step{display:block;font:700 .7rem/1 var(--f-body);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:2rem 0 .6rem}
+.new{display:inline-block;margin-left:.4rem;padding:.12rem .45rem;border-radius:999px;background:var(--note-bg);border:1px solid var(--note-bd);color:var(--note-fg);font-size:.62rem;letter-spacing:.08em;vertical-align:.1em}
+.d{display:inline-block;width:.65rem;height:.65rem;border-radius:50%;flex:0 0 auto}
+.d-a{background:var(--a)}.d-b{background:var(--b)}.d-c{background:var(--c)}
+
+/* ── step 1: entry point on the profile ── */
+.prof{background:linear-gradient(160deg,var(--navy),var(--navy-2));color:#fff;border-radius:var(--radius);padding:1.25rem}
+.prof__k{margin:0 0 .2rem;font-size:.72rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--blue)}
+.prof h2{font-size:clamp(1.6rem,5vw,2.2rem)}
+.prof__sub{margin:.3rem 0 0;color:#c6d2e3;font-size:.92rem}
+.cmp-btn{display:inline-flex;align-items:center;gap:.5rem;margin-top:1rem;min-height:44px;padding:0 1.1rem;border-radius:999px;border:1.5px solid rgba(255,255,255,.35);background:rgba(255,255,255,.06);color:#fff;font:600 .95rem var(--f-body);cursor:pointer}
+.pick{margin-top:.8rem;background:#fff;color:var(--text);border-radius:16px;padding:.9rem;max-width:520px}
+.pick label{display:block;font-weight:600;font-size:.9rem;margin-bottom:.4rem}
+.pick__box{display:flex;align-items:center;gap:.5rem;border:2px solid var(--blue);border-radius:999px;padding:0 1rem;height:48px}
+.pick__box input{flex:1;min-width:0;border:0;outline:0;font:500 1rem var(--f-body);background:none;color:var(--text)}
+.pick__h{margin:.8rem 0 .3rem;font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.pick ul{list-style:none;margin:0;padding:0;display:grid;gap:.25rem}
+.pick li{display:flex;justify-content:space-between;align-items:center;gap:.75rem;padding:.5rem .7rem;border-radius:10px;min-height:48px}
+.pick li:first-child{background:var(--a-soft)}
+.pick li b{font-weight:600}
+.pick li span{font-size:.8rem;color:var(--muted);text-align:right}
+
+/* ── step 2: history quick link ── */
+.hist{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:1rem;max-width:560px}
+.hist__row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.15rem 1rem;align-items:baseline}
+.hist__row a.ev{font-weight:600}
+.hist__t{font:700 1.05rem var(--f-head);text-align:right}
+.hist__m{font-size:.85rem;color:var(--muted)}
+.hist__bar{grid-column:1/-1;height:6px;border-radius:999px;background:var(--track);margin:.4rem 0 .2rem;overflow:hidden}
+.hist__bar i{display:block;height:100%;width:97%;background:var(--a);border-radius:999px}
+.hist__vs{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.35rem}
+.chip{display:inline-flex;align-items:center;gap:.35rem;min-height:36px;padding:0 .8rem;border-radius:999px;border:1px solid var(--border);background:var(--bg);color:var(--blue-dk);font:600 .82rem var(--f-body);text-decoration:none}
+.chip span{color:var(--muted);font-weight:500}
+
+/* ── step 3: compare page ── */
+.duel{background:radial-gradient(ellipse 50% 90% at 5% 0%,rgba(0,170,221,.24),transparent 60%),radial-gradient(ellipse 50% 90% at 95% 0%,rgba(224,92,30,.2),transparent 60%),linear-gradient(160deg,var(--navy),var(--navy-2));color:#fff;border-radius:var(--radius);padding:1.25rem}
+.crumb{font-size:.8rem;color:#9fb0c7;margin:0 0 .9rem}
+.crumb a{color:#c6d2e3}
+.names{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem}
+.who{min-width:0;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-top:3px solid var(--k);border-radius:12px;padding:.7rem .8rem}
+.who--a{--k:var(--a-lt)}.who--b{--k:var(--b-lt)}.who--c{--k:var(--c-lt)}
+.who h1{font-size:clamp(1rem,3vw,1.5rem);overflow-wrap:anywhere}
+.who p{margin:.2rem 0 0;font-size:.8rem;color:#c6d2e3}
+.who__x{display:inline-block;margin-top:.35rem;font-size:.78rem;color:#9fb0c7}
+.add{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.2rem;border:1.5px dashed rgba(255,255,255,.35);border-radius:12px;color:#c6d2e3;font-size:.85rem;min-height:96px;padding:.6rem;text-align:center}
+.add b{font:700 1.4rem/1 var(--f-head);color:#fff}
+.pairs{margin-top:1rem;display:grid;gap:.5rem}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:.75rem;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:.6rem .9rem}
+.pair__n{font-size:.88rem;color:#dbe4ef;display:flex;align-items:center;gap:.4rem;min-width:0}
+.pair__n:last-child{justify-content:flex-end;text-align:right}
+.pair__s{font:700 1.6rem/1 var(--f-head);text-align:center;white-space:nowrap}
+.pair__s small{display:block;font:500 .7rem var(--f-body);color:#9fb0c7;margin-top:.2rem}
+.pair .d-a{background:var(--a-lt)}.pair .d-b{background:var(--b-lt)}.pair .d-c{background:var(--c-lt)}
+.duel__line{margin:.9rem 0 0;font-size:.92rem;color:#dbe4ef;max-width:75ch}
+
+main{display:grid;gap:1rem;margin-top:1rem}
+.card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:1rem;min-width:0}
+.card h2{font-size:1.15rem}
+.card__sub{margin:.15rem 0 .9rem;color:var(--muted);font-size:.88rem;max-width:70ch}
+
+/* tabs for common races */
+.tabs{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:.6rem}
+.tab{min-height:36px;padding:0 .8rem;border-radius:999px;border:1px solid var(--border);background:var(--white);font:600 .8rem var(--f-body);color:var(--muted);cursor:pointer;display:inline-flex;align-items:center;gap:.25rem}
+.tab[aria-selected=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.race{padding:.75rem 0;border-top:1px solid var(--border)}
+.race:first-of-type{border-top:0}
+.race__t{display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap;margin-bottom:.35rem}
+.race__t a{font-weight:600}
+.race__t span{font-size:.8rem;color:var(--muted)}
+.res{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:.6rem;align-items:center;padding:.2rem 0;font-size:.88rem}
+.res__n{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.res__t{font:700 1rem var(--f-head);text-align:right}
+.res__p{color:var(--muted);font-size:.8rem;text-align:right;min-width:7.5em}
+.res--off{color:var(--muted)}
+.res--off .res__t{color:var(--muted);font-weight:500}
+.tag{display:inline-block;font-size:.72rem;font-weight:600;padding:.1rem .5rem;border-radius:999px;background:var(--bg);color:var(--muted)}
+
+/* grouped bars */
+.met{display:grid;gap:.9rem}
+.met__h{font-size:.85rem;font-weight:600;margin-bottom:.3rem}
+.met__h span{font-weight:400;color:var(--muted)}
+.met__r{display:grid;grid-template-columns:minmax(0,1fr) 4.6em;gap:.5rem;align-items:center;font-size:.82rem;margin-top:.2rem}
+.met__r b{text-align:right}
+.met__t{height:8px;border-radius:999px;background:var(--track);overflow:hidden}
+.met__t i{display:block;height:100%;border-radius:999px}
+.ta{background:var(--a)}.tb{background:var(--b)}.tc{background:var(--c)}
+.best{color:var(--text)}
+.met__r b:not(.best){font-weight:500;color:var(--muted)}
+
+/* per-race table */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th,td{padding:.5rem .4rem;text-align:center;border-top:1px solid var(--border)}
+th{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700;border-top:0}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+td:first-child{font-weight:600}
+td.z{color:#b6bdc7}
+td .pip{display:inline-flex;align-items:center;justify-content:center;min-width:2rem;height:1.6rem;padding:0 .4rem;border-radius:999px;font-weight:700}
+.pa{background:#e0f1f8;color:var(--a)}.pb{background:#fbe9df;color:var(--b)}.pc{background:#dcf3e4;color:var(--c)}
+td.tog{color:var(--muted);font-size:.82rem}
+tfoot td{font-weight:700;border-top:2px solid var(--border)}
+
+.legend{display:flex;gap:1rem;flex-wrap:wrap;font-size:.82rem;color:var(--muted);margin-bottom:.5rem}
+.legend span{display:inline-flex;align-items:center;gap:.35rem}
+.chart{width:100%;height:auto;display:block}
+.chart text{font:500 11px var(--f-body);fill:var(--muted)}
+
+/* owner notes */
+.how{background:var(--note-bg);border:1px solid var(--note-bd);border-radius:var(--radius);padding:1rem 1.1rem}
+.how h2{font-size:1.05rem;color:var(--note-fg);margin-bottom:.4rem}
+.how ul,.how ol{margin:.3rem 0 .9rem;padding-left:1.2rem}
+.how li{margin:.3rem 0;font-size:.93rem;max-width:75ch}
+
+@media (min-width:820px){
+  main{grid-template-columns:1.2fr 1fr}
+  .span2{grid-column:1/-1}
+  .prof,.duel{padding:1.75rem 2rem}
+}
+@media (max-width:560px){
+  .names{grid-template-columns:1fr}
+  .add{min-height:56px;flex-direction:row}
+  .res{grid-template-columns:auto minmax(0,1fr) auto}
+  .res__p{grid-column:2/-1;text-align:left;min-width:0;margin-top:-.3rem}
+}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+</style>
+
+<div class="mock-note"><div class="wrap">Мокъп. Данните са реални от stg за трите бегачки. Имената в търсачката и линковете не работят, само показват идеята.</div></div>
+
+<div class="wrap">
+
+<span class="step">1 · Бутон на профила</span>
+<section class="prof">
+  <p class="prof__k">Профил на бегач</p>
+  <h2>Katie Eichten Mitchell</h2>
+  <p class="prof__sub">3 сезона · от 2019 г. · клуб Tri Team – Sofia</p>
+  <button class="cmp-btn" type="button">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4 3 8l4 4"/><path d="M3 8h13"/><path d="m17 20 4-4-4-4"/><path d="M21 16H8"/></svg>
+    Сравни с друг бегач
+  </button>
+  <div class="pick">
+    <label for="vs-name">С кого да сравня Katie?</label>
+    <div class="pick__box">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="vs-name" type="search" placeholder="Име на бегач" autocomplete="off">
+    </div>
+    <p class="pick__h">Бягали сте заедно</p>
+    <ul>
+      <li><b>Ralitsa Stoeva</b><span>7 общи състезания</span></li>
+      <li><b>Ekaterina Mozheyko</b><span>4 общи състезания</span></li>
+      <li><b>Aneliya Toshkina</b><span>1 общо · Cactus Run 2023</span></li>
+    </ul>
+  </div>
+</section>
+
+<span class="step">2 · Бърз линк в „История на стартовете“ <span class="new">НОВО</span></span>
+<div class="hist">
+  <div class="hist__row">
+    <a class="ev" href="#">The Cactus Run 2023</a>
+    <div class="hist__t num">1:04:46</div>
+    <div class="hist__m">14 км · 785 м D+</div>
+    <div class="hist__m num" style="text-align:right">място 1 от 36</div>
+    <div class="hist__bar"><i></i></div>
+    <div class="hist__vs">
+      <a class="chip" href="#">⇄ Сравни със следващата <span>Силвия Стефанова, +3:17</span></a>
+    </div>
+  </div>
+</div>
+<p class="card__sub" style="margin-top:.5rem">При място 1 се показва само „следващата“, при последно място само „предишната“, в средата и двете. Сравнява се със съседа в същата дистанция и пол.</p>
+
+<span class="step">3 · Страницата за сравнение, с трети бегач (+1)</span>
+<section class="duel" aria-label="Сравнение">
+  <p class="crumb"><a href="#">Бегаческа статистика</a> / Сравнение</p>
+  <div class="names">
+    <div class="who who--a">
+      <h1>Katie Eichten Mitchell</h1>
+      <p class="num">8 старта · 3 сезона · 2019–2023</p>
+      <a class="who__x" href="#">смени</a>
+    </div>
+    <div class="who who--b">
+      <h1>Ralitsa Stoeva</h1>
+      <p class="num">69 старта · 9 сезона · 2018–2026</p>
+      <a class="who__x" href="#">смени · махни</a>
+    </div>
+    <div class="who who--c">
+      <h1>Ekaterina Mozheyko</h1>
+      <p class="num">38 старта · 9 сезона · 2018–2026</p>
+      <a class="who__x" href="#">смени · махни</a>
+    </div>
+  </div>
+  <p class="duel__line" style="font-size:.82rem;color:#9fb0c7">Когато са само двама, на мястото на третия стои празно поле: <b style="color:#fff">+1 Добави бегач</b>.</p>
+
+  <div class="pairs num">
+    <div class="pair">
+      <div class="pair__n"><i class="d d-a"></i>Katie</div>
+      <div class="pair__s">5 : 0<small>5 старта на една дистанция</small></div>
+      <div class="pair__n">Ralitsa<i class="d d-b"></i></div>
+    </div>
+    <div class="pair">
+      <div class="pair__n"><i class="d d-a"></i>Katie</div>
+      <div class="pair__s">3 : 0<small>3 старта на една дистанция</small></div>
+      <div class="pair__n">Ekaterina<i class="d d-c"></i></div>
+    </div>
+    <div class="pair">
+      <div class="pair__n"><i class="d d-c"></i>Ekaterina</div>
+      <div class="pair__s">12 : 3<small>15 старта на една дистанция</small></div>
+      <div class="pair__n">Ralitsa<i class="d d-b"></i></div>
+    </div>
+  </div>
+  <p class="duel__line">Трите са бягали на едно и също състезание <b>3 пъти</b>. Ekaterina и Ralitsa се срещат най-често: <b>34 общи състезания</b>.</p>
+</section>
+
+<main>
+  <section class="card">
+    <h2>Общи състезания</h2>
+    <p class="card__sub">Подредени по време. Сиво е друга дистанция, тя не се брои в резултата горе.</p>
+    <div class="tabs" role="tablist" aria-label="Кои общи състезания">
+      <button class="tab" role="tab" aria-selected="true" type="button">И трите · 3</button>
+      <button class="tab" role="tab" aria-selected="false" type="button"><i class="d d-a"></i><i class="d d-b"></i> 7</button>
+      <button class="tab" role="tab" aria-selected="false" type="button"><i class="d d-a"></i><i class="d d-c"></i> 4</button>
+      <button class="tab" role="tab" aria-selected="false" type="button"><i class="d d-c"></i><i class="d d-b"></i> 34</button>
+    </div>
+
+    <div class="race">
+      <div class="race__t"><a href="#">The Cactus Run 2023</a><span>14 км · 785 м D+</span></div>
+      <div class="res num"><i class="d d-a"></i><span class="res__n">Katie</span><span class="res__t">1:04:46</span><span class="res__p">място 1 от 36</span></div>
+      <div class="res num"><i class="d d-c"></i><span class="res__n">Ekaterina</span><span class="res__t">1:09:48</span><span class="res__p">място 4 от 36</span></div>
+      <div class="res num"><i class="d d-b"></i><span class="res__n">Ralitsa</span><span class="res__t">1:15:50</span><span class="res__p">място 7 от 36</span></div>
+    </div>
+    <div class="race">
+      <div class="race__t"><a href="#">The Cactus Run 2021</a><span>10 км</span></div>
+      <div class="res num"><i class="d d-a"></i><span class="res__n">Katie</span><span class="res__t">0:39:16</span><span class="res__p">място 1 от 24</span></div>
+      <div class="res num"><i class="d d-b"></i><span class="res__n">Ralitsa</span><span class="res__t">0:47:20</span><span class="res__p">място 6 от 24</span></div>
+      <div class="res res--off num"><i class="d d-c"></i><span class="res__n">Ekaterina · <span class="tag">5 км</span></span><span class="res__t">-</span><span class="res__p">място 28 от 28</span></div>
+    </div>
+    <div class="race">
+      <div class="race__t"><a href="#">Birthday Run 2021</a><span>12 км · 676 м D+</span></div>
+      <div class="res num"><i class="d d-a"></i><span class="res__n">Katie</span><span class="res__t">1:07:18</span><span class="res__p">място 1 от 11</span></div>
+      <div class="res num"><i class="d d-c"></i><span class="res__n">Ekaterina</span><span class="res__t">1:13:34</span><span class="res__p">място 3 от 11</span></div>
+      <div class="res res--off num"><i class="d d-b"></i><span class="res__n">Ralitsa · <span class="tag">17,5 км</span></span><span class="res__t">1:59:22</span><span class="res__p">място 4 от 8</span></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Цялата кариера</h2>
+    <p class="card__sub">Най-добрата стойност е удебелена.</p>
+    <div class="met num">
+      <div><div class="met__h">Участия</div>
+        <div class="met__r"><div class="met__t"><i class="ta" style="width:12%"></i></div><b>8</b></div>
+        <div class="met__r"><div class="met__t"><i class="tb" style="width:100%"></i></div><b class="best">69</b></div>
+        <div class="met__r"><div class="met__t"><i class="tc" style="width:55%"></i></div><b>38</b></div></div>
+      <div><div class="met__h">Сезони</div>
+        <div class="met__r"><div class="met__t"><i class="ta" style="width:33%"></i></div><b>3</b></div>
+        <div class="met__r"><div class="met__t"><i class="tb" style="width:100%"></i></div><b class="best">9</b></div>
+        <div class="met__r"><div class="met__t"><i class="tc" style="width:100%"></i></div><b class="best">9</b></div></div>
+      <div><div class="met__h">Км в състезания</div>
+        <div class="met__r"><div class="met__t"><i class="ta" style="width:12%"></i></div><b>103</b></div>
+        <div class="met__r"><div class="met__t"><i class="tb" style="width:100%"></i></div><b class="best">834</b></div>
+        <div class="met__r"><div class="met__t"><i class="tc" style="width:43%"></i></div><b>362</b></div></div>
+      <div><div class="met__h">Подиуми <span>· победи</span></div>
+        <div class="met__r"><div class="met__t"><i class="ta" style="width:24%"></i></div><b>8 · 7</b></div>
+        <div class="met__r"><div class="met__t"><i class="tb" style="width:100%"></i></div><b class="best">33 · 1</b></div>
+        <div class="met__r"><div class="met__t"><i class="tc" style="width:88%"></i></div><b>29 · 7</b></div></div>
+      <div><div class="met__h">Среден процентил</div>
+        <div class="met__r"><div class="met__t"><i class="ta" style="width:92%"></i></div><b class="best">92%</b></div>
+        <div class="met__r"><div class="met__t"><i class="tb" style="width:68%"></i></div><b>68%</b></div>
+        <div class="met__r"><div class="met__t"><i class="tc" style="width:76%"></i></div><b>76%</b></div></div>
+      <div><div class="met__h">Темпо <span>· мин на изравнен км, по-малко е по-бързо</span></div>
+        <div class="met__r"><div class="met__t"><i class="ta" style="width:100%"></i></div><b class="best">3:27</b></div>
+        <div class="met__r"><div class="met__t"><i class="tb" style="width:77%"></i></div><b>4:28</b></div>
+        <div class="met__r"><div class="met__t"><i class="tc" style="width:81%"></i></div><b>4:15</b></div></div>
+    </div>
+  </section>
+
+  <section class="card span2">
+    <h2>Участия по състезания <span class="new">НОВО</span></h2>
+    <p class="card__sub">Колко пъти всяка е стартирала на всяко състезание от сериите. Последната колона е колко пъти са били там едновременно.</p>
+    <div class="tbl-wrap">
+    <table class="num">
+      <thead><tr><th scope="col">Състезание</th><th scope="col"><i class="d d-a"></i> Katie</th><th scope="col"><i class="d d-b"></i> Ralitsa</th><th scope="col"><i class="d d-c"></i> Ekaterina</th><th scope="col">И трите</th></tr></thead>
+      <tbody>
+        <tr><td>The Cactus Run</td><td><span class="pip pa">3</span></td><td><span class="pip pb">9</span></td><td><span class="pip pc">4</span></td><td class="tog">2</td></tr>
+        <tr><td>Birthday Run</td><td><span class="pip pa">3</span></td><td><span class="pip pb">6</span></td><td><span class="pip pc">4</span></td><td class="tog">1</td></tr>
+        <tr><td>The Christmas Run</td><td><span class="pip pa">1</span></td><td><span class="pip pb">8</span></td><td><span class="pip pc">7</span></td><td class="tog">-</td></tr>
+        <tr><td>Golyam Sechko Run</td><td class="z">-</td><td><span class="pip pb">8</span></td><td><span class="pip pc">4</span></td><td class="tog">-</td></tr>
+        <tr><td>Malak Sechko Run</td><td class="z">-</td><td><span class="pip pb">7</span></td><td><span class="pip pc">4</span></td><td class="tog">-</td></tr>
+        <tr><td>Lyulin Trail Run</td><td class="z">-</td><td><span class="pip pb">7</span></td><td><span class="pip pc">4</span></td><td class="tog">-</td></tr>
+        <tr><td>Baba Marta Run</td><td class="z">-</td><td><span class="pip pb">6</span></td><td><span class="pip pc">3</span></td><td class="tog">-</td></tr>
+        <tr><td>7 Hills Run</td><td class="z">-</td><td><span class="pip pb">5</span></td><td><span class="pip pc">5</span></td><td class="tog">-</td></tr>
+        <tr><td>Palakaria</td><td><span class="pip pa">1</span></td><td><span class="pip pb">4</span></td><td class="z">-</td><td class="tog">-</td></tr>
+        <tr><td>Simeonovo Run</td><td class="z">-</td><td><span class="pip pb">4</span></td><td><span class="pip pc">2</span></td><td class="tog">-</td></tr>
+        <tr><td>iRan Run</td><td class="z">-</td><td><span class="pip pb">2</span></td><td><span class="pip pc">1</span></td><td class="tog">-</td></tr>
+        <tr><td>Buhovo Half Marathon</td><td class="z">-</td><td><span class="pip pb">2</span></td><td class="z">-</td><td class="tog">-</td></tr>
+        <tr><td>Boyana X Trail</td><td class="z">-</td><td><span class="pip pb">1</span></td><td class="z">-</td><td class="tog">-</td></tr>
+      </tbody>
+      <tfoot><tr><td>Общо</td><td>8</td><td>69</td><td>38</td><td>3</td></tr></tfoot>
+    </table>
+    </div>
+  </section>
+
+  <section class="card span2">
+    <h2>Форма по години</h2>
+    <p class="card__sub">Среден процентил за годината: колко от финиширалите в същата дистанция и пол са изпреварени. Години без старт се прескачат.</p>
+    <div class="legend"><span><i class="d d-a"></i>Katie</span><span><i class="d d-b"></i>Ralitsa</span><span><i class="d d-c"></i>Ekaterina</span></div>
+    <svg class="chart num" viewBox="0 0 650 210" role="img" aria-label="Среден процентил по години за трите бегачки">
+      <g stroke="#e2e6ea" stroke-width="1">
+        <line x1="40" x2="630" y1="20" y2="20"/><line x1="40" x2="630" y1="65.7" y2="65.7"/><line x1="40" x2="630" y1="111.4" y2="111.4"/><line x1="40" x2="630" y1="157.1" y2="157.1"/><line x1="40" x2="630" y1="180" y2="180"/>
+      </g>
+      <g text-anchor="end">
+        <text x="32" y="24">100%</text><text x="32" y="69.7">80%</text><text x="32" y="115.4">60%</text><text x="32" y="161.1">40%</text>
+      </g>
+      <g text-anchor="middle">
+        <text x="50" y="202">2018</text><text x="120" y="202">2019</text><text x="190" y="202">2020</text><text x="260" y="202">2021</text><text x="330" y="202">2022</text>
+        <text x="400" y="202">2023</text><text x="470" y="202">2024</text><text x="540" y="202">2025</text><text x="610" y="202">2026</text>
+      </g>
+      <polyline fill="none" stroke="#15803d" stroke-width="2.5" stroke-linejoin="round" points="50,63.4 120,79.4 190,68 260,100 330,68 400,65.7 470,54.3 540,77.1 610,173.1"/>
+      <g fill="#15803d"><circle cx="50" cy="63.4" r="3.5"/><circle cx="120" cy="79.4" r="3.5"/><circle cx="190" cy="68" r="3.5"/><circle cx="260" cy="100" r="3.5"/><circle cx="330" cy="68" r="3.5"/><circle cx="400" cy="65.7" r="3.5"/><circle cx="470" cy="54.3" r="3.5"/><circle cx="540" cy="77.1" r="3.5"/><circle cx="610" cy="173.1" r="4.5"/></g>
+      <polyline fill="none" stroke="#c4480f" stroke-width="2.5" stroke-linejoin="round" points="50,77.1 120,58.9 190,86.3 260,97.7 330,111.4 400,81.7 470,100 540,125.1 610,104.6"/>
+      <g fill="#c4480f"><circle cx="50" cy="77.1" r="3.5"/><circle cx="120" cy="58.9" r="3.5"/><circle cx="190" cy="86.3" r="3.5"/><circle cx="260" cy="97.7" r="3.5"/><circle cx="330" cy="111.4" r="3.5"/><circle cx="400" cy="81.7" r="3.5"/><circle cx="470" cy="100" r="3.5"/><circle cx="540" cy="125.1" r="3.5"/><circle cx="610" cy="104.6" r="4.5"/></g>
+      <polyline fill="none" stroke="#00739c" stroke-width="2.5" stroke-linejoin="round" points="120,36 260,33.7 400,45.1"/>
+      <g fill="#00739c"><circle cx="120" cy="36" r="3.5"/><circle cx="260" cy="33.7" r="3.5"/><circle cx="400" cy="45.1" r="4.5"/></g>
+      <text x="400" y="34" text-anchor="middle" style="fill:#00739c;font-weight:700">89%</text>
+      <text x="596" y="96" text-anchor="end" style="fill:#c4480f;font-weight:700">63%</text>
+      <text x="596" y="176" text-anchor="end" style="fill:#15803d;font-weight:700">33% (1 старт)</text>
+    </svg>
+  </section>
+</main>
+
+<span class="step">Как ще работи</span>
+<section class="how">
+  <h2>Какво се промени спрямо първия мокъп</h2>
+  <ul>
+    <li><b>+1 бегач:</b> до трима души. Резултатът горе е по двойки (A срещу B, A срещу C, B срещу C), защото трите рядко са били на една и съща дистанция.</li>
+    <li><b>Общи състезания</b> с филтър: „И трите“ или всяка двойка поотделно.</li>
+    <li><b>Участия и сезони</b> са добавени в „Цялата кариера“.</li>
+    <li><b>Нов блок „Участия по състезания“:</b> колко пъти всеки е бягал на всяко състезание и колко пъти са били там заедно.</li>
+    <li><b>Бърз линк в историята</b> към човека точно пред или след теб в същата дистанция.</li>
+    <li><b>Линк за споделяне:</b> <span class="num">/runner/?runner=Katie+Eichten+Mitchell&amp;vs=Ralitsa+Stoeva&amp;vs2=Ekaterina+Mozheyko</span>. Google не го индексира.</li>
+  </ul>
+  <h2>Други неща, които може да се добавят</h2>
+  <ol>
+    <li>Лични рекорди на трасетата, бягани и от двамата (например The Cactus Run 14 км: най-доброто време на всеки).</li>
+    <li>Най-дълга поредица от последователни участия във всяко състезание.</li>
+  </ol>
+  <p style="font-size:.93rem">Кажи дали някое от тези да влезе, или първата версия да е както е тук.</p>
+</section>
+
+<div style="height:2rem"></div>
+</div>

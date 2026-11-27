@@ -2787,6 +2787,7 @@ add_action( 'save_post_ts_partner', static function ( int $post_id ): void {
 
 // Runner profile and search (/runner/).
 require_once get_stylesheet_directory() . '/inc/runner.php';
+require_once get_stylesheet_directory() . '/inc/runner-compare.php';
 
 
 // ── Image delivery (Lighthouse 2026-11-26) ───────────────────────────────────
