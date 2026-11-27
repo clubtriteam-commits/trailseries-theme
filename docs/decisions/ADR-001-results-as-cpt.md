@@ -1,6 +1,6 @@
 # ADR-001: Results stored as a Custom Post Type with validated JSON meta
 
-- Status: Accepted
+- Status: Accepted (display amended by ADR-006: Age and Status are stored but not shown)
 - Date: 2026-07-02
 
 ## Context

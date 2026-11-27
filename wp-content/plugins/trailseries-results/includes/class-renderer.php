@@ -43,29 +43,38 @@ final class TSR_Renderer {
 	}
 
 	/**
-	 * Display values in canonical order: exactly TSR_Schema::CORE_COLUMNS,
-	 * then one cell per split. Adding a core column requires changing
-	 * TSR_Schema — this match() will throw on any key it doesn't know.
+	 * Display values in canonical order: exactly TSR_Schema::DISPLAY_COLUMNS
+	 * (ADR-006: no age, no status column), then one cell per split. Adding a
+	 * column requires changing TSR_Schema — this match() will throw on any
+	 * key it doesn't know.
 	 *
 	 * @return array<string, string> class-suffix => display value
 	 */
 	private static function cells( TSR_Result_Row $row ): array {
 		$cells = array();
-		foreach ( TSR_Schema::CORE_COLUMNS as $column ) {
+		foreach ( TSR_Schema::DISPLAY_COLUMNS as $column ) {
 			$cells[ $column ] = match ( $column ) {
 				'place'       => null === $row->place ? '-' : (string) $row->place,
 				'first_name'  => $row->first_name,
 				'last_name'   => $row->last_name,
 				'team'        => $row->team,
-				'age'         => null === $row->age ? '' : (string) $row->age,
 				'bib'         => $row->bib,
-				'finish_time' => $row->finish_time,
-				'status'      => $row->status->label(),
+				'finish_time' => self::time_cell( $row ),
 			};
 		}
 		foreach ( $row->splits as $i => $split ) {
 			$cells[ 'split-' . ( $i + 1 ) ] = $split ?? '-';
 		}
 		return $cells;
+	}
+
+	/** The finish time; for a non-finisher, the status in its place (there is no status column). */
+	private static function time_cell( TSR_Result_Row $row ): string {
+		return match ( $row->status ) {
+			TSR_Status::Finished       => $row->finish_time,
+			TSR_Status::FinishedNoTime => '' !== $row->finish_time ? $row->finish_time : 'финиш без време',
+			TSR_Status::OverTimeLimit  => trim( $row->finish_time . ' извън лимита' ),
+			default                    => $row->status->value, // DNF, DNS, DSQ
+		};
 	}
 }

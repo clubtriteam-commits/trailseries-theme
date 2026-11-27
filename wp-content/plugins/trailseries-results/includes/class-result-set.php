@@ -76,7 +76,7 @@ final class TSR_Result_Set {
 	 * @return list<string>
 	 */
 	public function column_labels(): array {
-		return array_merge( array_values( TSR_Schema::core_labels() ), $this->split_labels );
+		return array_merge( array_values( TSR_Schema::display_labels() ), $this->split_labels );
 	}
 
 	/**
