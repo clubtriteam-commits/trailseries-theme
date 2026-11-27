@@ -132,13 +132,13 @@ $tsr_page = get_permalink();
 		<?php elseif ( array() !== $tsr_found['choices'] ) : ?>
 
 			<div class="tsr-notice tsr-notice--info">
-				<p>Няколко бегачи отговарят на „<?php echo esc_html( $tsr_runner_query ); ?>". Изберете:</p>
+				<p><?php echo esc_html( ( count( $tsr_found['choices'] ) + $tsr_found['more'] ) . ' бегачи отговарят на „' . $tsr_runner_query . '". Изберете:' ); ?></p>
 			</div>
 			<ul class="tsr-runner-choices">
 				<?php foreach ( $tsr_found['choices'] as $tsr_choice ) : ?>
 					<li>
 						<a href="<?php echo esc_url( add_query_arg( array_merge( array_map( 'rawurlencode', $tsr_vs_query ), array( 'runner' => rawurlencode( $tsr_choice['name'] ) ) ), $tsr_page ) ); ?>"><?php echo esc_html( $tsr_choice['name'] ); ?></a>
-						<span class="tsr-runner-choices__count">- <?php echo esc_html( tsr_runner_count( (int) $tsr_choice['starts'], 'старт', 'старта' ) ); ?></span>
+						<span class="tsr-runner-choices__count">- <?php echo esc_html( tsr_runner_count( (int) $tsr_choice['starts'], 'старт', 'старта' ) . ( ! empty( $tsr_choice['meta'] ) ? ' · ' . $tsr_choice['meta'] : '' ) ); ?></span>
 					</li>
 				<?php endforeach; ?>
 			</ul>

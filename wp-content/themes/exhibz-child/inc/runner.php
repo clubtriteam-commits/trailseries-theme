@@ -385,7 +385,25 @@ function tsr_runner_find( string $query ): array {
 		return $out;
 	}
 	if ( count( explode( ' ', $q ) ) < 2 ) {
-		$out['error'] = 'Въведете име и фамилия (поне две думи), например „Иван Иванов".';
+		// One word ("Jared"): never merge different people (audit H4), so
+		// list every runner with a name word starting with it to choose from.
+		$fold = static fn( string $w ): string => TSR_Runner_Merge::fold_word( $w );
+		$qf   = $fold( $q );
+		foreach ( tsr_runner_search_index() as $p ) {
+			foreach ( preg_split( '/[\s\-]+/u', mb_strtolower( $p[0] . ' ' . $p[4] ) ) ?: array() as $w ) {
+				if ( '' !== $w && ( str_starts_with( $w, $q ) || ( '' !== $qf && str_starts_with( $fold( $w ), $qf ) ) ) ) {
+					$out['choices'][] = array( 'name' => (string) $p[0], 'starts' => (int) $p[1], 'meta' => implode( ' · ', array_filter( array( (string) $p[3], $p[2] ? 'последно ' . $p[2] : '' ) ) ) );
+					break;
+				}
+			}
+		}
+		if ( array() === $out['choices'] ) {
+			$out['error'] = 'Няма бегач с такова име. Въведете име и фамилия, както са в протокола.';
+			return $out;
+		}
+		// "Ivan" → every Ivan / Иван (owner 2026-11-27), most starts first.
+		$out['more']    = max( 0, count( $out['choices'] ) - 400 );
+		$out['choices'] = array_slice( $out['choices'], 0, 400 );
 		return $out;
 	}
 

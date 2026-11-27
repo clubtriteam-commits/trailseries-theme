@@ -166,7 +166,20 @@
 	input.addEventListener( 'keydown', function ( e ) {
 		if ( e.key === 'ArrowDown' ) { e.preventDefault(); if ( list.hidden ) { load().then( render ); } else { move( 1 ); } }
 		else if ( e.key === 'ArrowUp' ) { e.preventDefault(); move( -1 ); }
-		else if ( e.key === 'Enter' && ! list.hidden && results.length ) { e.preventDefault(); pick( active < 0 ? 0 : active ); }
+		else if ( e.key === 'Enter' ) {
+			// Enter (owner/visitor 2026-11-27): a highlighted suggestion opens
+			// that runner; otherwise the search runs on the server and lists
+			// every match ("Ivan" → all Ivans). Only a single match opens the
+			// profile straight away. Waits for the index if it is still
+			// loading, so a fast Enter never sends a half-typed name blind.
+			e.preventDefault();
+			if ( ! list.hidden && active >= 0 ) { pick( active ); return; }
+			clearTimeout( timer );
+			load().then( function () {
+				results = search( input.value.trim() );
+				if ( 1 === results.length ) { pick( 0 ); } else { close(); form.submit(); }
+			} );
+		}
 		else if ( e.key === 'Escape' ) { close(); }
 	} );
 	list.addEventListener( 'mousedown', function ( e ) { e.preventDefault(); } );
