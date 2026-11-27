@@ -387,16 +387,35 @@ function tsr_runner_find( string $query ): array {
 	if ( count( explode( ' ', $q ) ) < 2 ) {
 		// One word ("Jared"): never merge different people (audit H4), so
 		// list every runner with a name word starting with it to choose from.
-		$fold = static fn( string $w ): string => TSR_Runner_Merge::fold_word( $w );
-		$qf   = $fold( $q );
+		$fold  = static fn( string $w ): string => TSR_Runner_Merge::fold_word( $w );
+		$qf    = $fold( $q );
+		$exact = array();
+		$start = array();
 		foreach ( tsr_runner_search_index() as $p ) {
+			$hit = 0; // 2 = a whole name word ("Ivan", "Иван"), 1 = a word starting with it ("Ivanov")
 			foreach ( preg_split( '/[\s\-]+/u', mb_strtolower( $p[0] . ' ' . $p[4] ) ) ?: array() as $w ) {
-				if ( '' !== $w && ( str_starts_with( $w, $q ) || ( '' !== $qf && str_starts_with( $fold( $w ), $qf ) ) ) ) {
-					$out['choices'][] = array( 'name' => (string) $p[0], 'starts' => (int) $p[1], 'meta' => implode( ' · ', array_filter( array( (string) $p[3], $p[2] ? 'последно ' . $p[2] : '' ) ) ) );
+				if ( '' === $w ) {
+					continue;
+				}
+				$wf = $fold( $w );
+				if ( $w === $q || ( '' !== $qf && $wf === $qf ) ) {
+					$hit = 2;
 					break;
+				}
+				if ( str_starts_with( $w, $q ) || ( '' !== $qf && str_starts_with( $wf, $qf ) ) ) {
+					$hit = 1;
+				}
+			}
+			if ( $hit ) {
+				$row = array( 'name' => (string) $p[0], 'starts' => (int) $p[1], 'meta' => implode( ' · ', array_filter( array( (string) $p[3], $p[2] ? 'последно ' . $p[2] : '' ) ) ) );
+				if ( 2 === $hit ) {
+					$exact[] = $row;
+				} else {
+					$start[] = $row;
 				}
 			}
 		}
+		$out['choices'] = array_merge( $exact, $start ); // each part keeps the index order: most starts first
 		if ( array() === $out['choices'] ) {
 			$out['error'] = 'Няма бегач с такова име. Въведете име и фамилия, както са в протокола.';
 			return $out;
