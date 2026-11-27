@@ -1049,71 +1049,178 @@ function tsr_runner_profile_print( string $name, array $rows, array $mates = arr
 			?></script>
 		<?php endif; ?>
 
-		<?php // ── Achievements ───────────────────────────────────────────── ?>
+		<?php // ── Achievements (owner-approved mockup 2026-11-27: goals, medals by kind and tier) ── ?>
 		<?php
-		$badges = array(); // [ icon, title, note, earned, progress 0..1 ]
-		$tiers  = array( 10, 25, 50, 100, 150 );
-		foreach ( $tiers as $t ) {
+		// [ kind, medal text, title, note, earned, progress 0..1, tier, what is left, out of reach this season ]
+		$badge  = static fn( string $kind, string $icon, string $title, string $note, bool $earned, float $prog = 1, string $tier = '', string $left = '', bool $off = false ): array => compact( 'kind', 'icon', 'title', 'note', 'earned', 'prog', 'tier', 'left', 'off' );
+		$tier_of = static function ( int $v, array $steps ): string {
+			$t = '';
+			foreach ( $steps as $min => $name ) {
+				if ( $v >= $min ) {
+					$t = $name;
+				}
+			}
+			return $t;
+		};
+		$next_txt = null !== $next ? 'Следващият: ' . $next['event'] . ', ' . gmdate( 'j', $next['ts'] ) . ' ' . tsr_bg_month_short( (int) gmdate( 'n', $next['ts'] ) ) . '.' : '';
+		$badges   = array();
+
+		// Starts: one medal for the highest step reached, the next step as a goal.
+		$steps   = array( 10 => 'bronze', 25 => 'silver', 50 => 'gold', 100 => 'plat', 150 => 'plat' );
+		$reached = 0;
+		foreach ( array_keys( $steps ) as $t ) {
 			if ( $starts >= $t ) {
-				$badges[] = array( (string) $t, $t . ' старта', $rows[ $t - 1 ]['event'] . ' ' . $rows[ $t - 1 ]['year'], true, 1 );
-			} else {
-				$badges[] = array( (string) $t, $t . ' старта', $starts . ' от ' . $t, false, $starts / $t );
+				$reached = $t;
+			}
+		}
+		if ( $reached > 0 ) {
+			$badges[] = $badge( 'start', (string) $reached, $reached . ' старта', $rows[ $reached - 1 ]['event'] . ' ' . $rows[ $reached - 1 ]['year'], true, 1, $steps[ $reached ] );
+		}
+		foreach ( array_keys( $steps ) as $t ) {
+			if ( $starts < $t ) {
+				$badges[] = $badge( 'start', (string) $t, $t . ' старта', $starts . ' от ' . $t, false, $starts / $t, '', trim( 'Още ' . tsr_runner_count( $t - $starts, 'старт', 'старта' ) . '. ' . $next_txt ) );
 				break;
 			}
 		}
+		if ( array() !== $cal ) {
+			$coll    = array_intersect( array_keys( $cal ), array_unique( array_column( $fins, 'event' ) ) );
+			$missing = array_values( array_diff( array_keys( $cal ), $coll ) );
+			$badges[] = array() === $missing
+				? $badge( 'start', count( $cal ) . '/' . count( $cal ), 'Колекционер', 'финиш на всяко състезание от календара', true, 1, 'gold' )
+				: $badge( 'start', count( $coll ) . '/' . count( $cal ), 'Колекционер', 'финиш на всяко състезание от календара', false, count( $coll ) / count( $cal ), '', 'Липсва' . ( count( $missing ) > 1 ? 'т' : '' ) . ': ' . implode( ', ', array_slice( $missing, 0, 3 ) ) . ( count( $missing ) > 3 ? ' и още ' . ( count( $missing ) - 3 ) : '' ) . '.' );
+		}
+
+		// Keeping at it.
 		$streak = 1;
 		for ( $i = count( $years ) - 1; $i > 0 && 1 === $years[ $i ] - $years[ $i - 1 ]; $i-- ) {
 			++$streak;
 		}
 		if ( $streak >= 2 ) {
-			$badges[] = array( (string) $streak, $streak . ' поредни години', $years[ count( $years ) - $streak ] . '–' . max( $years ) . ', без прекъсване', true, 1 );
+			$badges[] = $badge( 'keep', (string) $streak, $streak . ' поредни години', $years[ count( $years ) - $streak ] . '–' . max( $years ) . ', без прекъсване', true, 1, $tier_of( $streak, array( 2 => 'bronze', 4 => 'silver', 7 => 'gold' ) ) );
 		}
-		if ( $starts >= 5 ) {
-			$badges[] = array( '100%', 'Винаги до финала', count( $fins ) . ' от ' . $starts . ' старта завършени', count( $fins ) === $starts, count( $fins ) / $starts );
+		if ( $starts >= 5 && count( $fins ) === $starts ) {
+			$badges[] = $badge( 'keep', '100%', 'Винаги до финала', $starts . ' от ' . $starts . ' старта завършени', true, 1, $tier_of( $starts, array( 5 => 'silver', 20 => 'gold', 50 => 'plat' ) ) );
 		}
-		$cats_done = count( array_intersect( array( 'short', 'medium', 'long' ), array_unique( array_column( $fins, 'cat' ) ) ) );
-		$badges[]  = array( 'К·С·Д', 'Всички дистанции', 3 === $cats_done ? 'къса, средна и дълга' : $cats_done . ' от 3: къса, средна, дълга', 3 === $cats_done, $cats_done / 3 );
 		if ( array() !== $cal ) {
-			$coll     = count( array_intersect( array_keys( $cal ), array_unique( array_column( $fins, 'event' ) ) ) );
-			$badges[] = array( $coll . '/' . count( $cal ), 'Колекционер', 'финиш на всяко състезание от календара', $coll === count( $cal ), $coll / count( $cal ) );
-			$badges[] = array( count( $cal ) . '/' . count( $cal ), 'Пълен сезон', $season . ': ' . count( $done ) . ' от ' . count( $cal ) . ' състезания', count( $done ) === count( $cal ), count( $done ) / count( $cal ) );
+			$left_ev = array();
+			$missed  = array();
+			foreach ( $cal as $ev => $ts ) {
+				if ( ! isset( $done[ $ev ] ) ) {
+					if ( $ts <= $now ) {
+						$missed[] = $ev;
+					} else {
+						$left_ev[] = $ev;
+					}
+				}
+			}
+			$badges[] = array() === $missed && array() === $left_ev
+				? $badge( 'keep', count( $cal ) . '/' . count( $cal ), 'Пълен сезон', $season . ': всички ' . count( $cal ) . ' състезания', true, 1, 'gold' )
+				: ( array() !== $missed
+					? $badge( 'keep', count( $done ) . '/' . count( $cal ), 'Пълен сезон', $season . ': пропуснат' . ( count( $missed ) > 1 ? 'и' : '' ) . ' ' . implode( ', ', array_slice( $missed, 0, 2 ) ) . ( count( $missed ) > 2 ? ' и още ' . ( count( $missed ) - 2 ) : '' ) . '. Опитай пак през ' . ( $season + 1 ) . '.', false, count( $done ) / count( $cal ), '', '', true )
+					: $badge( 'keep', count( $done ) . '/' . count( $cal ), 'Пълен сезон', $season . ': ' . count( $done ) . ' от ' . count( $cal ) . ' състезания', false, count( $done ) / count( $cal ), '', 'Остава' . ( count( $left_ev ) > 1 ? 'т' : '' ) . ': ' . implode( ', ', $left_ev ) . '.' ) );
 		}
+
+		// Mountain.
+		$cats_have = array_intersect( array( 'short', 'medium', 'long' ), array_unique( array_column( $fins, 'cat' ) ) );
+		$cat_names = array( 'short' => 'къса', 'medium' => 'средна', 'long' => 'дълга' );
+		$badges[]  = 3 === count( $cats_have )
+			? $badge( 'mtn', 'К·С·Д', 'Всички дистанции', 'къса, средна и дълга', true, 1, 'gold' )
+			: $badge( 'mtn', 'К·С·Д', 'Всички дистанции', count( $cats_have ) . ' от 3: къса, средна, дълга', false, count( $cats_have ) / 3, '', 'Липсва ' . implode( ' и ', array_map( static fn( string $c ): string => $cat_names[ $c ], array_values( array_diff( array_keys( $cat_names ), $cats_have ) ) ) ) . ' дистанция.' );
 		$halves = array_values( array_filter( $fins, static fn( array $r ): bool => $r['half'] ) );
 		if ( array() !== $halves ) {
-			$badges[] = array( '21', 'Полумаратон в планината', $halves[0]['event'] . ' ' . tsr_runner_km( $halves[0]['km'] ) . ', ' . $halves[0]['year'], true, 1 );
-		}
-		if ( array() !== $podium ) {
-			$badges[] = array( '🏅', 'На подиума', tsr_runner_count( count( $podium ), 'път', 'пъти' ) . ' в топ 3', true, 1 );
+			$badges[] = $badge( 'mtn', '21', 'Полумаратон в планината', $halves[0]['event'] . ', ' . $halves[0]['year'], true, 1, 'gold' );
 		}
 		if ( $up > 0 ) {
-			$ev       = (int) floor( $up / 8849 );
-			$badges[] = $ev >= 1
-				? array( $ev . '×', 1 === $ev ? 'Един Еверест' : $ev . ' Евереста', tsr_runner_num( $up ) . ' м изкачване общо', true, 1 )
-				: array( '1×', 'Един Еверест', tsr_runner_num( $up ) . ' от 8 849 м изкачване', false, $up / 8849 );
+			$ev     = (int) floor( $up / 8849 );
+			$with   = array_values( array_filter( $fins, static fn( array $r ): bool => null !== $r['up'] && $r['up'] > 0 ) );
+			$per    = array() !== $with ? array_sum( array_column( $with, 'up' ) ) / count( $with ) : 0;
+			$need   = ( $ev + 1 ) * 8849 - $up;
 			if ( $ev >= 1 ) {
-				$badges[] = array( ( $ev + 1 ) . '×', ( $ev + 1 ) . ' Евереста', tsr_runner_num( $up ) . ' от ' . tsr_runner_num( ( $ev + 1 ) * 8849 ) . ' м', false, $up / ( ( $ev + 1 ) * 8849 ) );
+				$badges[] = $badge( 'mtn', $ev . '×', 1 === $ev ? 'Един Еверест' : $ev . ' Евереста', tsr_runner_num( $up ) . ' м изкачване', true, 1, $tier_of( $ev, array( 1 => 'bronze', 2 => 'silver', 5 => 'gold' ) ) );
 			}
+			$badges[] = $badge( 'mtn', ( $ev + 1 ) . '×', 0 === $ev ? 'Един Еверест' : ( $ev + 1 ) . ' Евереста', tsr_runner_num( $up ) . ' от ' . tsr_runner_num( ( $ev + 1 ) * 8849 ) . ' м', false, $up / ( ( $ev + 1 ) * 8849 ), '', 'Още ' . tsr_runner_num( $need ) . ' м изкачване' . ( $per > 0 ? ', около ' . tsr_runner_count( (int) ceil( $need / $per ), 'състезание', 'състезания' ) : '' ) . '.' );
 		}
-		usort( $badges, static fn( array $a, array $b ): int => (int) $b[3] <=> (int) $a[3] );
-		$earned = count( array_filter( $badges, static fn( array $b ): bool => $b[3] ) );
+
+		// Results.
+		if ( array() !== $podium ) {
+			$wins     = count( array_filter( $podium, static fn( array $r ): bool => 1 === $r['place'] ) );
+			$badges[] = $badge( 'res', (string) count( $podium ), 'На подиума', tsr_runner_count( count( $podium ), 'път', 'пъти' ) . ' в топ 3' . ( $wins > 0 ? ', ' . tsr_runner_count( $wins, 'победа', 'победи' ) : '' ), true, 1, $tier_of( count( $podium ), array( 1 => 'bronze', 5 => 'silver', 20 => 'gold' ) ) );
+		}
+
+		$earned = array_values( array_filter( $badges, static fn( array $b ): bool => $b['earned'] ) );
+		$locked = array_values( array_filter( $badges, static fn( array $b ): bool => ! $b['earned'] ) );
+		$goals  = array_values( array_filter( $locked, static fn( array $b ): bool => ! $b['off'] ) );
+		usort( $goals, static fn( array $a, array $b ): int => $b['prog'] <=> $a['prog'] );
+		$goals  = array_slice( $goals, 0, 2 );
+		$kinds  = array( 'start' => 'Участия', 'keep' => 'Постоянство', 'mtn' => 'Планина', 'res' => 'Резултати' );
+		$tiers  = array( 'bronze' => 'бронз', 'silver' => 'сребро', 'gold' => 'злато', 'plat' => 'платина' );
+		$pct    = static fn( array $b ): string => ( preg_match( '#^\d+/\d+$#', $b['icon'] ) ? $b['icon'] : (int) floor( 100 * min( 1, $b['prog'] ) ) . '%' );
 		?>
-		<section class="tsr-rp-card tsr-rp-span" aria-labelledby="tsr-rp-badges">
-			<h2 id="tsr-rp-badges">Постижения</h2>
-			<p class="tsr-rp-card__sub"><?php echo esc_html( $earned . ' от ' . count( $badges ) . ' отключени' ); ?></p>
-			<ul class="tsr-rp-badges">
-				<?php foreach ( $badges as $b ) : ?>
-					<li class="tsr-rp-badge<?php echo $b[3] ? '' : ' is-locked'; ?>">
-						<div class="tsr-rp-badge__i" aria-hidden="true"><?php echo esc_html( $b[0] ); ?></div>
-						<div class="tsr-rp-badge__t">
-							<b><?php echo esc_html( $b[1] ); ?></b>
-							<span><?php echo esc_html( $b[2] ); ?></span>
-							<?php if ( ! $b[3] ) : ?>
-								<div class="tsr-rp-bar" role="img" aria-label="<?php echo esc_attr( 'Прогрес ' . (int) round( 100 * $b[4] ) . '%' ); ?>"><i style="width:<?php echo (int) round( 100 * min( 1, $b[4] ) ); ?>%"></i></div>
-							<?php endif; ?>
+		<section class="tsr-rp-card tsr-rp-span tsr-ach" aria-labelledby="tsr-rp-badges">
+			<div class="tsr-ach__head">
+				<div>
+					<h2 id="tsr-rp-badges">Постижения</h2>
+					<p class="tsr-rp-card__sub">Цветът на медала показва вида, рамката показва нивото: бронз, сребро, злато, платина.</p>
+				</div>
+				<div class="tsr-ach__tally">
+					<b><?php echo (int) count( $earned ); ?></b> от <?php echo (int) count( $badges ); ?>
+					<span class="tsr-ach__segs" aria-hidden="true"><?php echo str_repeat( '<i class="is-on"></i>', count( $earned ) ) . str_repeat( '<i></i>', count( $locked ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span>
+				</div>
+			</div>
+
+			<?php if ( array() !== $goals ) : ?>
+				<div class="tsr-ach__goals">
+					<?php foreach ( $goals as $gi => $b ) : ?>
+						<div class="tsr-ach__goal">
+							<div class="tsr-ach__ring is-<?php echo esc_attr( $b['kind'] ); ?>" style="--p:<?php echo (int) round( 100 * min( 1, $b['prog'] ) ); ?>" role="img" aria-label="<?php echo esc_attr( 'Напредък ' . (int) floor( 100 * min( 1, $b['prog'] ) ) . '%' ); ?>"><span><?php echo esc_html( $pct( $b ) ); ?></span></div>
+							<div class="tsr-ach__gt">
+								<div class="tsr-ach__gk"><?php echo 0 === $gi ? 'Най-близо' : 'Следваща цел'; ?></div>
+								<b><?php echo esc_html( $b['title'] ); ?></b>
+								<span><?php echo esc_html( '' !== $b['left'] ? $b['left'] : $b['note'] ); ?></span>
+							</div>
 						</div>
-					</li>
-				<?php endforeach; ?>
-			</ul>
+					<?php endforeach; ?>
+				</div>
+			<?php endif; ?>
+
+			<?php if ( array() !== $earned ) : ?>
+				<div class="tsr-ach__groups">
+					<?php foreach ( $kinds as $k => $label ) : ?>
+						<?php
+						$in = array_values( array_filter( $earned, static fn( array $b ): bool => $b['kind'] === $k ) );
+						if ( array() === $in ) {
+							continue;
+						}
+						?>
+						<div class="tsr-ach__grp is-<?php echo esc_attr( $k ); ?>">
+							<h3><i aria-hidden="true"></i><?php echo esc_html( $label ); ?></h3>
+							<ul class="tsr-ach__medals">
+								<?php foreach ( $in as $b ) : ?>
+									<li>
+										<div class="tsr-ach__medal is-<?php echo esc_attr( $k ); ?> t-<?php echo esc_attr( '' !== $b['tier'] ? $b['tier'] : 'gold' ); ?>" aria-hidden="true"><?php echo esc_html( $b['icon'] ); ?><small><?php echo esc_html( $tiers[ '' !== $b['tier'] ? $b['tier'] : 'gold' ] ); ?></small></div>
+										<b><?php echo esc_html( $b['title'] ); ?><span class="screen-reader-text"><?php echo esc_html( ', ' . $tiers[ '' !== $b['tier'] ? $b['tier'] : 'gold' ] ); ?></span></b>
+										<span><?php echo esc_html( $b['note'] ); ?></span>
+									</li>
+								<?php endforeach; ?>
+							</ul>
+						</div>
+					<?php endforeach; ?>
+				</div>
+			<?php endif; ?>
+
+			<?php if ( array() !== $locked ) : ?>
+				<div class="tsr-ach__locked">
+					<h3>Предстоят</h3>
+					<ul>
+						<?php foreach ( $locked as $b ) : ?>
+							<li class="<?php echo $b['off'] ? 'is-off' : ''; ?>">
+								<div class="tsr-ach__lring is-<?php echo esc_attr( $b['kind'] ); ?>" style="--p:<?php echo (int) round( 100 * min( 1, $b['prog'] ) ); ?>" role="img" aria-label="<?php echo esc_attr( 'Напредък ' . (int) floor( 100 * min( 1, $b['prog'] ) ) . '%' ); ?>"><span><?php echo esc_html( $pct( $b ) ); ?></span></div>
+								<div><b><?php echo esc_html( $b['title'] ); ?></b><span><?php echo esc_html( $b['note'] ); ?></span></div>
+							</li>
+						<?php endforeach; ?>
+					</ul>
+				</div>
+			<?php endif; ?>
 		</section>
 
 		<?php // ── Personal records ───────────────────────────────────────── ?>

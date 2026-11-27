@@ -8055,3 +8055,329 @@ h1, h2, h3, h4, h5, h6 {
 		text-align:  left;
 	}
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   Runner profile: achievements (owner-approved mockup 2026-11-27).
+   Medal colour = kind, rim = tier; next goals on navy; locked with a ring.
+   ══════════════════════════════════════════════════════════════════════════ */
+.tsr-ach {
+	--tsr-ach-start:  var(--tsr-blue-dk);
+	--tsr-ach-keep:   #15803d;
+	--tsr-ach-mtn:    var(--tsr-orange);
+	--tsr-ach-res:    var(--tsr-navy);
+	--tsr-ach-bronze: #b5733d;
+	--tsr-ach-silver: #8f9aa6;
+	--tsr-ach-gold:   #c99512;
+	--tsr-ach-plat:   #5f7387;
+}
+
+.tsr-ach__head {
+	display:         flex;
+	flex-wrap:       wrap;
+	align-items:     flex-end;
+	justify-content: space-between;
+	gap:             0.5rem 1rem;
+}
+
+.tsr-ach__head .tsr-rp-card__sub {
+	margin-bottom: 0;
+}
+
+.tsr-ach__tally {
+	display:              flex;
+	align-items:          center;
+	gap:                  0.5rem;
+	font-size:            0.85rem;
+	color:                var(--tsr-muted);
+	font-variant-numeric: tabular-nums;
+}
+
+.tsr-ach__tally b {
+	font-family: "Ubuntu", sans-serif;
+	font-size:   1.5rem;
+	line-height: 1;
+	color:       var(--tsr-text);
+}
+
+.tsr-ach__segs {
+	display:   flex;
+	flex-wrap: wrap;
+	gap:       3px;
+	max-width: 12rem;
+}
+
+.tsr-ach__segs i {
+	width:         10px;
+	height:        10px;
+	border-radius: 3px;
+	background:    #e6eaef;
+}
+
+.tsr-ach__segs i.is-on {
+	background: var(--tsr-blue-dk);
+}
+
+/* next goals */
+.tsr-ach__goals {
+	display:    grid;
+	gap:        0.6rem;
+	margin-top: 1rem;
+}
+
+.tsr-ach__goal {
+	display:       flex;
+	align-items:   center;
+	gap:           0.9rem;
+	min-width:     0;
+	padding:       0.8rem 0.9rem;
+	border-radius: 14px;
+	background:    linear-gradient(160deg, var(--tsr-navy), var(--tsr-navy-2));
+	color:         var(--tsr-white);
+}
+
+.tsr-ach__ring,
+.tsr-ach__lring {
+	--c:           var(--tsr-blue);
+	position:      relative;
+	display:       grid;
+	flex:          0 0 auto;
+	place-items:   center;
+	border-radius: 50%;
+	font-family:   "Ubuntu", sans-serif;
+	font-weight:   700;
+	font-variant-numeric: tabular-nums;
+}
+
+.tsr-ach__ring {
+	width:      64px;
+	height:     64px;
+	background: conic-gradient(var(--c) calc(var(--p) * 1%), rgba(255, 255, 255, 0.14) 0);
+	font-size:  0.9rem;
+}
+
+.tsr-ach__ring::before,
+.tsr-ach__lring::before {
+	content:       "";
+	position:      absolute;
+	border-radius: 50%;
+}
+
+.tsr-ach__ring::before {
+	inset:      6px;
+	background: var(--tsr-navy);
+}
+
+.tsr-ach__ring span,
+.tsr-ach__lring span {
+	position: relative;
+}
+
+.tsr-ach__ring.is-start { --c: #38c3ee; }
+.tsr-ach__ring.is-keep  { --c: #4ade80; }
+.tsr-ach__ring.is-mtn   { --c: #f5874f; }
+.tsr-ach__ring.is-res   { --c: #c6d2e3; }
+
+.tsr-ach__gt {
+	min-width: 0;
+}
+
+.tsr-ach__gk {
+	font-size:      0.68rem;
+	font-weight:    700;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+	color:          var(--tsr-blue);
+}
+
+.tsr-ach__gt b {
+	display:     block;
+	font-family: "Ubuntu", sans-serif;
+	font-size:   1.05rem;
+	line-height: 1.2;
+}
+
+.tsr-ach__gt span {
+	display:   block;
+	font-size: 0.85rem;
+	color:     #c6d2e3;
+}
+
+/* earned medals by kind */
+.tsr-ach__groups {
+	display:    grid;
+	gap:        1.1rem;
+	margin-top: 1.1rem;
+}
+
+.tsr-ach__grp h3,
+.tsr-ach__locked h3 {
+	display:        flex;
+	align-items:    center;
+	gap:            0.45rem;
+	margin:         0 0 0.55rem;
+	font-family:    "Geist", system-ui, sans-serif;
+	font-size:      0.72rem;
+	font-weight:    700;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+	color:          var(--tsr-muted);
+}
+
+.tsr-ach__grp h3 i {
+	width:         0.6rem;
+	height:        0.6rem;
+	border-radius: 50%;
+	background:    var(--k);
+}
+
+.tsr-ach__grp.is-start { --k: var(--tsr-ach-start); }
+.tsr-ach__grp.is-keep  { --k: var(--tsr-ach-keep); }
+.tsr-ach__grp.is-mtn   { --k: var(--tsr-ach-mtn); }
+.tsr-ach__grp.is-res   { --k: var(--tsr-ach-res); }
+
+.tsr-ach__medals {
+	display:               grid;
+	grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+	gap:                   0.6rem;
+	margin:                0;
+	padding:               0;
+	list-style:            none;
+}
+
+.tsr-ach__medals li {
+	display:        flex;
+	flex-direction: column;
+	align-items:    center;
+	gap:            0.3rem;
+	min-width:      0;
+	padding:        0.85rem 0.6rem 0.75rem;
+	border-radius:  14px;
+	background:     var(--tsr-bg);
+	text-align:     center;
+}
+
+.tsr-ach__medal {
+	--rim:         var(--tsr-ach-gold);
+	position:      relative;
+	display:       grid;
+	place-items:   center;
+	width:         68px;
+	height:        68px;
+	border-radius: 50%;
+	background:    radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.35), transparent 45%), var(--k);
+	box-shadow:    0 0 0 4px var(--rim), 0 0 0 6px rgba(0, 0, 0, 0.06), 0 6px 14px rgba(10, 22, 40, 0.18);
+	font-family:   "Ubuntu", sans-serif;
+	font-size:     1.05rem;
+	font-weight:   700;
+	color:         var(--tsr-white);
+}
+
+.tsr-ach__medal.is-start { --k: var(--tsr-ach-start); }
+.tsr-ach__medal.is-keep  { --k: var(--tsr-ach-keep); }
+.tsr-ach__medal.is-mtn   { --k: var(--tsr-ach-mtn); }
+.tsr-ach__medal.is-res   { --k: var(--tsr-ach-res); }
+.tsr-ach__medal.t-bronze { --rim: var(--tsr-ach-bronze); }
+.tsr-ach__medal.t-silver { --rim: var(--tsr-ach-silver); }
+.tsr-ach__medal.t-gold   { --rim: var(--tsr-ach-gold); }
+.tsr-ach__medal.t-plat   { --rim: var(--tsr-ach-plat); }
+
+.tsr-ach__medal small {
+	position:       absolute;
+	bottom:         -9px;
+	left:           50%;
+	padding:        1px 7px;
+	border-radius:  999px;
+	background:     var(--rim);
+	font-family:    "Geist", system-ui, sans-serif;
+	font-size:      0.58rem;
+	font-weight:    700;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	white-space:    nowrap;
+	color:          var(--tsr-white);
+	transform:      translateX(-50%);
+}
+
+/* silver and gold rims are light: dark label text on them */
+.tsr-ach__medal.t-silver small,
+.tsr-ach__medal.t-gold small {
+	color: #1f2933;
+}
+
+.tsr-ach__medals b {
+	margin-top:  0.45rem;
+	font-size:   0.88rem;
+	line-height: 1.2;
+}
+
+.tsr-ach__medals span {
+	font-size:   0.75rem;
+	line-height: 1.3;
+	color:       var(--tsr-muted);
+}
+
+/* locked */
+.tsr-ach__locked {
+	margin-top:  1.1rem;
+	padding-top: 0.9rem;
+	border-top:  1px dashed var(--tsr-border);
+}
+
+.tsr-ach__locked ul {
+	display:               grid;
+	grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+	gap:                   0.5rem;
+	margin:                0;
+	padding:               0;
+	list-style:            none;
+}
+
+.tsr-ach__locked li {
+	display:       flex;
+	align-items:   center;
+	gap:           0.7rem;
+	min-width:     0;
+	padding:       0.55rem 0.7rem;
+	border:        1px dashed #cfd6df;
+	border-radius: 12px;
+}
+
+.tsr-ach__locked li.is-off {
+	opacity: 0.7;
+}
+
+.tsr-ach__locked b {
+	display:     block;
+	font-size:   0.85rem;
+	line-height: 1.2;
+}
+
+.tsr-ach__locked li > div > span {
+	display:   block;
+	font-size: 0.75rem;
+	color:     var(--tsr-muted);
+}
+
+.tsr-ach__lring {
+	--c:        var(--tsr-ach-start);
+	width:      44px;
+	height:     44px;
+	background: conic-gradient(var(--c) calc(var(--p) * 1%), #e6eaef 0);
+	font-size:  0.7rem;
+	color:      var(--tsr-muted);
+}
+
+.tsr-ach__lring::before {
+	inset:      4px;
+	background: var(--tsr-white);
+}
+
+.tsr-ach__lring.is-keep { --c: var(--tsr-ach-keep); }
+.tsr-ach__lring.is-mtn  { --c: var(--tsr-ach-mtn); }
+.tsr-ach__lring.is-res  { --c: var(--tsr-ach-res); }
+
+@media (min-width: 720px) {
+	.tsr-ach__goals {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
