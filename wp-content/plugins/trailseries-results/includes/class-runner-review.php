@@ -453,7 +453,7 @@ final class TSR_Runner_Review {
 				if ( '' === $to || $to === $from || null === self::fix_mixed( $from ) ) {
 					continue;
 				}
-				self::log( "Поправено: „{$from}“ → „{$to}“", array( 'manual' => self::merge( array( $from ), $to ) ) );
+				self::log( "Поправено: „{$from}“ → „{$to}“", array( 'manual' => self::merge( array( $from ), $to ), 'set' => $to ) );
 				++$n;
 			}
 			$msg = "Поправени имена: {$n}.";
@@ -461,7 +461,7 @@ final class TSR_Runner_Review {
 			$names = $list( 'names' );
 			$canon = $text( 'canonical' );
 			if ( count( $names ) >= 2 && in_array( $canon, $names, true ) ) {
-				self::log( 'Обединени: ' . implode( ', ', $names ) . " → „{$canon}“", array( 'manual' => self::merge( $names, $canon ) ) );
+				self::log( 'Обединени: ' . implode( ', ', $names ) . " → „{$canon}“", array( 'manual' => self::merge( $names, $canon ), 'set' => $canon ) );
 				$msg = "Обединени под „{$canon}“.";
 			} else {
 				$msg = 'Отметни поне две имена.';
@@ -479,7 +479,7 @@ final class TSR_Runner_Review {
 			$a = $text( 'a' );
 			$b = $text( 'b' );
 			if ( '' !== $a && '' !== $b ) {
-				self::log( "Един човек: „{$b}“ → „{$a}“", array( 'manual' => self::merge( array( $a, $b ), $a ) ) );
+				self::log( "Един човек: „{$b}“ → „{$a}“", array( 'manual' => self::merge( array( $a, $b ), $a ), 'set' => $a ) );
 				$msg = "Обединени под „{$a}“.";
 			}
 		} elseif ( 'apart' === $op ) {
@@ -500,9 +500,28 @@ final class TSR_Runner_Review {
 					continue;
 				}
 				$u = (array) $e['undo'];
+				$kept = 0;
 				if ( isset( $u['manual'] ) ) {
 					$manual = (array) get_option( TSR_Runner_Alias::OPTION, array() );
 					foreach ( (array) $u['manual'] as $k => $v ) {
+						// Undo out of order must not bring back stale values: a key a
+						// later decision has changed since is left as it is now.
+						if ( isset( $u['set'] ) && ( $manual[ $k ] ?? null ) !== $u['set'] ) {
+							++$kept;
+							// The next newer decision on this key remembers this
+							// decision's value as "before"; it must now remember
+							// what was there before this one, or undoing it later
+							// would quietly re-apply this decision.
+							for ( $j = $i - 1; $j >= 0; $j-- ) {
+								if ( array_key_exists( $k, (array) ( $log[ $j ]['undo']['manual'] ?? array() ) ) ) {
+									if ( ( $log[ $j ]['undo']['manual'][ $k ] ?? null ) === $u['set'] ) {
+										$log[ $j ]['undo']['manual'][ $k ] = $v;
+									}
+									break;
+								}
+							}
+							continue;
+						}
 						if ( null === $v ) {
 							unset( $manual[ $k ] );
 						} else {
@@ -519,7 +538,7 @@ final class TSR_Runner_Review {
 				}
 				unset( $log[ $i ] );
 				update_option( self::LOG, array_values( $log ), false );
-				$msg = 'Отменено: ' . $e['text'];
+				$msg = 'Отменено: ' . $e['text'] . ( $kept > 0 ? " ({$kept} изписвания не са върнати, защото по-късно решение ги е променило)." : '' );
 				break;
 			}
 		}
