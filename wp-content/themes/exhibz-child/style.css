@@ -7700,6 +7700,8 @@ h1, h2, h3, h4, h5, h6 {
 	display:     block;
 	margin-top:  0.25rem;
 	font-family: "Geist", system-ui, sans-serif;
+	max-width:   12rem;
+	margin:      0.25rem auto 0;
 	font-size:   0.7rem;
 	font-weight: 500;
 	white-space: normal;
@@ -7939,6 +7941,10 @@ h1, h2, h3, h4, h5, h6 {
 	white-space: nowrap;
 }
 
+.tsr-cmp-tbl td small span {
+	display: block;
+}
+
 .tsr-cmp-tbl td.is-zero {
 	color: #9aa3ae;
 }
@@ -8009,9 +8015,33 @@ h1, h2, h3, h4, h5, h6 {
 	gap:         0.35rem;
 }
 
+@media (min-width: 960px) {
+	.tsr-cmp-prs {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		column-gap:            2rem;
+	}
+
+	.tsr-cmp-prs li:nth-child(2) {
+		border-top: 0;
+	}
+}
+
 @media (max-width: 600px) {
 	.tsr-cmp-names {
 		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.tsr-cmp-pair {
+		gap:     0.5rem;
+		padding: 0.6rem 0.7rem;
+	}
+
+	.tsr-cmp-pair__n {
+		font-size: 0.85rem;
+	}
+
+	.tsr-cmp-pair__s small {
+		max-width: 6.5rem;
 	}
 
 	.tsr-cmp-res {

@@ -60,7 +60,7 @@ function tsr_runner_compare_picker( string $name, string $slot, string $label, a
 				<p class="tsr-cmp-pick__h">Бягали сте заедно</p>
 				<ul class="tsr-cmp-mates">
 					<?php foreach ( $mates as $m ) : ?>
-						<li><a href="<?php echo esc_url( add_query_arg( array_merge( array( 'runner' => rawurlencode( $name ) ), array_map( 'rawurlencode', $keep ), array( $slot => rawurlencode( $m[0] ) ) ), $page ) ); ?>" rel="nofollow"><b><?php echo esc_html( $m[0] ); ?></b><span><?php echo esc_html( tsr_runner_count( $m[1], 'общо състезание', 'общи състезания' ) ); ?></span></a></li>
+						<li><a href="<?php echo esc_url( add_query_arg( array_merge( array( 'runner' => rawurlencode( $name ) ), array_map( 'rawurlencode', $keep ), array( $slot => rawurlencode( $m[0] ) ) ), $page ) ); ?>" rel="nofollow"><b><?php echo esc_html( $m[0] ); ?></b><span><?php echo esc_html( tsr_runner_count( $m[1], 'общ старт', 'общи старта' ) ); ?></span></a></li>
 					<?php endforeach; ?>
 				</ul>
 			<?php endif; ?>
@@ -458,7 +458,7 @@ function tsr_runner_compare_print( array $people, string $page, string $index_ur
 										<td>
 											<span class="tsr-cmp-pip is-<?php echo esc_attr( $keys[ $i ] ); ?>"><?php echo (int) $c[0]; ?></span>
 											<?php if ( $c[1][0] >= 2 ) : ?>
-												<small title="<?php echo esc_attr( $c[1][1] . '–' . $c[1][2] ); ?>"><?php echo esc_html( $c[1][0] . ' подред (' . $c[1][1] . '–' . $c[1][2] . ')' ); ?></small>
+												<small><?php echo esc_html( $c[1][0] . ' подред' ); ?><span><?php echo esc_html( $c[1][1] . '–' . $c[1][2] ); ?></span></small>
 											<?php endif; ?>
 										</td>
 									<?php endif; ?>
@@ -499,7 +499,7 @@ function tsr_runner_compare_print( array $people, string $page, string $index_ur
 		uasort( $courses, static fn( array $x, array $y ): int => array( count( $y['best'] ), array_sum( $y['runs'] ) ) <=> array( count( $x['best'] ), array_sum( $x['runs'] ) ) );
 		?>
 		<?php if ( array() !== $courses ) : ?>
-			<section class="tsr-rp-card" aria-labelledby="tsr-cmp-prs">
+			<section class="tsr-rp-card tsr-rp-span" aria-labelledby="tsr-cmp-prs">
 				<h2 id="tsr-cmp-prs">Лични рекорди на общите трасета</h2>
 				<p class="tsr-rp-card__sub">Най-доброто време на всеки на трасета, бягани поне от двама (същото състезание и дистанция).</p>
 				<ul class="tsr-cmp-prs">
@@ -516,7 +516,7 @@ function tsr_runner_compare_print( array $people, string $page, string $index_ur
 									<?php echo $dot( $i ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 									<span class="tsr-cmp-res__n"><?php echo esc_html( $short[ $i ] ); ?></span>
 									<span class="tsr-cmp-res__t<?php echo ( null !== $r && $r['sec'] === $fast ) ? ' is-best' : ''; ?>"><?php echo esc_html( null !== $r ? tsr_runner_hms( (int) $r['sec'] ) : '-' ); ?></span>
-									<span class="tsr-cmp-res__p"><?php echo esc_html( null !== $r ? $r['year'] . ' · ' . tsr_runner_count( (int) $c['runs'][ $i ], 'участие', 'участия' ) : 'не е бягал(а)' ); ?></span>
+									<span class="tsr-cmp-res__p"><?php echo esc_html( null !== $r ? $r['year'] . ' · ' . tsr_runner_count( (int) $c['runs'][ $i ], 'участие', 'участия' ) : 'няма старт' ); ?></span>
 								</div>
 							<?php endforeach; ?>
 						</li>
