@@ -621,6 +621,7 @@ function tsr_runner_event_name( string $base ): string {
 		'7 hills' => '7 Hills Run', 'baba marta' => 'Baba Marta Run', 'birthday' => 'Birthday Run', 'boyana' => 'Boyana X Trail',
 		'buhovo half' => 'Buhovo Half Marathon', 'buhovo' => 'Buhovo Trail Run', 'golyam se' => 'Golyam Sechko Run',
 		'golyamse' => 'Golyam Sechko Run', 'iran' => 'iRan Run', 'lyulin' => 'Lyulin Trail Run', 'malak se' => 'Malak Sechko Run',
+		'malakse' => 'Malak Sechko Run', 'pasarel' => 'Пасарел', 'пасарел' => 'Пасарел', 'железница' => 'Железница',
 		'palakaria' => 'Palakaria', 'палакария' => 'Palakaria', 'pancharevo' => 'Pancharevo Night Run',
 		'pirin skyrun' => 'Pirin Skyrun', 'pirin vertical' => 'Pirin Vertical', 'simeonovo' => 'Simeonovo Run',
 		'cactus' => 'The Cactus Run', 'christmas' => 'The Christmas Run', 'chrismas' => 'The Christmas Run', 'коледн' => 'The Christmas Run',

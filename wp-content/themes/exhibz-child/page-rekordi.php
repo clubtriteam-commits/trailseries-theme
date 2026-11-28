@@ -3,241 +3,264 @@ declare( strict_types=1 );
 /**
  * Template Name: Рекорди
  *
- * Template for the Рекорди page (slug: rekordi).
+ * Course records, separately for men and women (owner-approved mockup,
+ * 2026-11-28). The data comes from tsr_course_records() (inc/records.php).
  *
- * Course records — fastest recorded finish time per event name + distance.
- *
- * The record search groups ts_result posts by the meta value
- * `_tsr_event_base` (canonical event name, e.g. "Иран Ран") and
- * `_tsr_distance_km` (populated by `wp tsr backfill-meta`). When that meta
- * is absent the post title is used as a fallback grouping key, which is
- * less reliable but still functional.
- *
- * Row access uses the STORAGE keys of `_tsr_result_set` rows — snake_case
- * per TSR_Schema::CORE_COLUMNS ('status', 'finish_time', 'first_name',
- * 'last_name'), status code 'FIN'. The display labels ("Status",
- * "Finish Time", …) are NOT row keys; reading them silently matches
- * nothing and leaves the page permanently empty.
- *
- * Record year comes from `_tsr_season` meta — NEVER from post_date, which
- * is the import date, not the race year (see page-rezultati.php).
+ * Layout: record holders, then the races of this year's calendar as cards
+ * (the distances of each race's latest edition, men and women side by side),
+ * then every other course, distance and race folded per race.
  *
  * @package exhibz-child
  */
 
 get_header();
 
-// tsr_time_to_seconds() comes from the trailseries-results plugin
-// (includes/event-heuristics.php) — the local copy that also accepted
-// "M:SS" is gone; TSR_Schema::TIME_PATTERN guarantees stored finish
-// times are H:MM:SS, so the laxer parse could only misread bad data.
-// (A tsr_seconds_to_time() formatter defined here was never called
-// anywhere and was removed outright.)
+$tsr_data     = tsr_course_records();
+$tsr_records  = $tsr_data['records'];
+$tsr_editions = $tsr_data['editions'];
+$tsr_runner   = home_url( '/runner/' );
 
-// ── Scan all published ts_result posts for fastest finish times ───────────────
+// Races of this year's calendar, in calendar order.
+$tsr_cal_all = tsr_runner_calendar();
+$tsr_cal     = $tsr_cal_all[ (int) gmdate( 'Y' ) ] ?? array();
+asort( $tsr_cal );
 
-/**
- * Records array shape:
- *   $records[ 'Event Base Name' ][ distance_km_or_label ] = array(
- *     'time_sec' => int,
- *     'time_str' => string,
- *     'name'     => string,
- *     'year'     => int,
- *     'post_id'  => int,
- *   )
- *
- * @var array<string, array<string, array{time_sec:int, time_str:string, name:string, year:int, post_id:int}>>
- */
-$records = array();
-
-// Transient-cache the scan for 6 hours (records rarely change). The key
-// embeds the results cache generation (tsr_cache_gen(), functions.php),
-// so any results write — import, admin edit, post deletion — invalidates
-// it without waiting out the TTL.
-$tsr_records_key = 'tsr_course_records7_g' . tsr_cache_gen();
-$cached          = get_transient( $tsr_records_key );
-$tsr_suspect     = array(); // times under 3:00 min/km that were kept out: to be checked (shown to admins)
-if ( is_array( $cached ) && isset( $cached['records'] ) ) {
-	$records     = $cached['records'];
-	$tsr_suspect = $cached['suspect'];
-} else {
-	$all_posts = get_posts(
-		array(
-			'post_type'   => 'ts_result',
-			'numberposts' => -1,
-			'post_status' => 'publish',
-			'fields'      => 'ids',
-		)
-	);
-
-	foreach ( $all_posts as $pid ) {
-		// Kids runs and relays hold no records (owner 2026-11-28).
-		if ( tsr_is_kids_or_relay( (int) $pid ) ) {
+// Current cards: each calendar race with the distances of its latest edition.
+$tsr_cards = array();
+$tsr_used  = array(); // race|course|km => shown in a card
+foreach ( $tsr_cal as $tsr_race => $tsr_ts ) {
+	if ( ! isset( $tsr_editions[ $tsr_race ] ) ) {
+		continue;
+	}
+	$tsr_last = (int) array_key_first( $tsr_editions[ $tsr_race ] );
+	$tsr_rows = array();
+	foreach ( $tsr_editions[ $tsr_race ][ $tsr_last ] as $tsr_km ) {
+		$tsr_course = tsr_record_course( $tsr_race, (float) $tsr_km, $tsr_last );
+		$tsr_pair   = $tsr_records[ $tsr_race ][ $tsr_course ][ $tsr_km ] ?? array();
+		if ( array() === $tsr_pair ) {
 			continue;
 		}
-		// Grouping key: prefer explicit meta, fall back to post title.
-		$event_base  = (string) ( get_post_meta( $pid, '_tsr_event_base', true ) ?: get_the_title( $pid ) );
-		$distance_km = (string) ( get_post_meta( $pid, '_tsr_distance_km', true ) ?: '' );
-		$dist_key    = '' !== $distance_km ? $distance_km . ' км' : 'н/д';
-		$year        = (int) get_post_meta( $pid, '_tsr_season', true );
-		// A changed course keeps two records: the current course and the old one.
-		$since = '' !== $distance_km ? tsr_course_since( $event_base, (float) $distance_km ) : 0;
-		if ( in_array( $year, TSR_COURSE_ONEOFF[ tsr_runner_event_name( $event_base ) ] ?? array(), true ) ) {
-			$dist_key .= ' · трасе ' . $year;
-		} elseif ( $since > 0 && $year > 0 ) {
-			$dist_key .= $year >= $since ? ' · ново трасе от ' . $since : ' · старо трасе до ' . ( $since - 1 );
+		$tsr_rows[]                                                  = array( 'km' => (float) $tsr_km, 'course' => $tsr_course, 'pair' => $tsr_pair );
+		$tsr_used[ $tsr_race . '|' . $tsr_course . '|' . $tsr_km ] = true;
+	}
+	if ( array() !== $tsr_rows ) {
+		$tsr_courses = array_values( array_unique( array_filter( array_column( $tsr_rows, 'course' ) ) ) );
+		$tsr_cards[] = array(
+			'race'   => $tsr_race,
+			'ts'     => (int) $tsr_ts,
+			'course' => 1 === count( $tsr_courses ) && count( array_filter( array_column( $tsr_rows, 'course' ) ) ) === count( $tsr_rows ) ? $tsr_courses[0] : '',
+			'rows'   => $tsr_rows,
+		);
+	}
+}
+
+// Everything else, per race: grouped by course.
+$tsr_old = array();
+foreach ( $tsr_records as $tsr_race => $tsr_courses ) {
+	foreach ( $tsr_courses as $tsr_course => $tsr_kms ) {
+		foreach ( $tsr_kms as $tsr_km => $tsr_pair ) {
+			if ( isset( $tsr_used[ $tsr_race . '|' . $tsr_course . '|' . $tsr_km ] ) ) {
+				continue;
+			}
+			$tsr_old[ $tsr_race ][ $tsr_course ][] = array( 'km' => (float) $tsr_km, 'pair' => $tsr_pair );
 		}
+	}
+}
+foreach ( $tsr_old as $tsr_race => $tsr_groups ) {
+	// Old courses first ("старо трасе до …", "трасе 2021"), then the other distances.
+	uksort( $tsr_groups, static fn( string $a, string $b ): int => array( '' === $a || str_starts_with( $a, 'ново' ) ? 1 : 0, $a ) <=> array( '' === $b || str_starts_with( $b, 'ново' ) ? 1 : 0, $b ) );
+	foreach ( $tsr_groups as $tsr_course => $tsr_list ) {
+		usort( $tsr_list, static fn( array $a, array $b ): int => $a['km'] <=> $b['km'] );
+		$tsr_groups[ $tsr_course ] = $tsr_list;
+	}
+	$tsr_old[ $tsr_race ] = $tsr_groups;
+}
 
-		// Load stored result set JSON.
-		$json_raw = get_post_meta( $pid, '_tsr_result_set', true );
-		if ( ! is_string( $json_raw ) || '' === $json_raw ) {
-			continue;
-		}
-		$data = json_decode( $json_raw, true );
-		if ( ! is_array( $data ) || empty( $data['rows'] ) ) {
-			continue;
-		}
-
-		foreach ( $data['rows'] as $row ) {
-			// Only confirmed finishers hold records — DNF/DSQ rows can carry
-			// a time yet must never beat a finisher, so filter on status.
-			if ( ! is_array( $row ) || 'FIN' !== ( $row['status'] ?? '' ) ) {
-				continue;
-			}
-
-			$time_str = trim( (string) ( $row['finish_time'] ?? '' ) );
-			if ( '' === $time_str ) {
-				continue;
-			}
-
-			$time_sec = tsr_time_to_seconds( $time_str );
-			if ( PHP_INT_MAX === $time_sec ) {
-				continue;
-			}
-
-			$name = trim( (string) ( $row['first_name'] ?? '' ) . ' ' . (string) ( $row['last_name'] ?? '' ) );
-
-			// 0:00:00 is a DNF, never a record; a pace under 3:00 min/km waits for a check (owner 2026-11-28).
-			$check = tsr_record_check( $time_sec, (float) $distance_km );
-			if ( 'zero' === $check ) {
-				continue;
-			}
-			if ( 'fast' === $check ) {
-				$tsr_suspect[] = array( 'event' => $event_base, 'dist' => $dist_key, 'name' => $name, 'time' => $time_str, 'sec' => $time_sec, 'km' => (float) $distance_km, 'year' => $year, 'post_id' => $pid );
-				continue;
-			}
-
-			if (
-				! isset( $records[ $event_base ][ $dist_key ] ) ||
-				$time_sec < $records[ $event_base ][ $dist_key ]['time_sec']
-			) {
-				$records[ $event_base ][ $dist_key ] = array(
-					'time_sec' => $time_sec,
-					'time_str' => $time_str,
-					'name'     => $name,
-					'year'     => $year,
-					'post_id'  => $pid,
-				);
+// Record holders: most records over every course, distance and gender.
+$tsr_holders = array();
+foreach ( $tsr_records as $tsr_courses ) {
+	foreach ( $tsr_courses as $tsr_kms ) {
+		foreach ( $tsr_kms as $tsr_pair ) {
+			foreach ( $tsr_pair as $tsr_g => $tsr_rec ) {
+				$tsr_k                  = $tsr_g . '|' . $tsr_rec['name'];
+				$tsr_holders[ $tsr_k ] = ( $tsr_holders[ $tsr_k ] ?? 0 ) + 1;
 			}
 		}
 	}
-
-	ksort( $records );
-	usort( $tsr_suspect, static fn( array $a, array $b ): int => array( $a['year'], $a['event'] ) <=> array( $b['year'], $b['event'] ) );
-	set_transient( $tsr_records_key, array( 'records' => $records, 'suspect' => $tsr_suspect ), 6 * HOUR_IN_SECONDS );
 }
+arsort( $tsr_holders );
+$tsr_holders = array_slice( $tsr_holders, 0, 4, true );
+
+$tsr_profile = static fn( string $name ): string => add_query_arg( 'runner', rawurlencode( $name ), $tsr_runner );
+
+/** One record cell (men or women). */
+$tsr_cell = static function ( ?array $rec, string $g, bool $link_protocol, ?array $other = null ) use ( $tsr_profile ): void {
+	$cls = 'F' === $g ? ' is-f' : '';
+	echo '<div class="tsr-rec__cell' . esc_attr( $cls ) . '"><span class="tsr-rec__lab">' . ( 'F' === $g ? 'Жени' : 'Мъже' ) . '</span>';
+	if ( null === $rec ) {
+		echo '<span class="tsr-rec__none">няма рекорд</span></div>';
+		return;
+	}
+	echo '<span class="tsr-rec__t">' . esc_html( tsr_runner_hms( (int) $rec['sec'] ) ) . '<span class="tsr-rec__p">' . esc_html( tsr_record_pace( (int) $rec['sec'], (float) $rec['km'] ) ) . '</span></span>';
+	echo '<a class="tsr-rec__n" href="' . esc_url( $tsr_profile( (string) $rec['name'] ) ) . '">' . esc_html( (string) $rec['name'] ) . '</a>';
+	echo '<span class="tsr-rec__y">' . ( (int) $rec['year'] > 0 ? (int) $rec['year'] : '-' );
+	if ( $link_protocol ) {
+		echo ' · <a href="' . esc_url( (string) get_permalink( (int) $rec['post_id'] ) ) . '">протокол</a>';
+	}
+	echo '</span>';
+	if ( 'F' === $g && null !== $other && (int) $rec['sec'] < (int) $other['sec'] ) {
+		echo '<span class="tsr-rec__fast">по-бърза от рекорда при мъжете</span>';
+	}
+	echo '</div>';
+};
+
+$tsr_cats = static function ( int $i, int $n ): array {
+	if ( $n < 2 ) {
+		return array( '', '' );
+	}
+	if ( 0 === $i ) {
+		return array( 'къса', 's' );
+	}
+	if ( $n - 1 === $i ) {
+		return array( 'дълга', 'l' );
+	}
+	return array( 'средна', 'm' );
+};
+
+$tsr_slug = static fn( string $race ): string => 'rec-' . sanitize_title( $race );
 ?>
 
 <div class="tsr-page-hero">
 	<div class="tsr-container">
 		<p class="tsr-page-hero__kicker">TrailSeries.bg</p>
 		<h1 class="tsr-page-hero__title">Рекорди на трасетата</h1>
-		<p class="tsr-page-hero__subtitle">
-			Най-бързи времена по трасе и дистанция - всички сезони
-		</p>
+		<p class="tsr-page-hero__subtitle">Най-бързото време на всяко трасе и дистанция, отделно за мъже и жени.</p>
 	</div>
 </div>
 
-<main id="main" class="tsr-page-content">
-	<div class="tsr-container">
+<main id="main" class="tsr-page-content tsr-rec" data-tsr-rec>
+	<?php if ( array() === $tsr_records ) : ?>
+		<div class="tsr-container">
+			<p class="tsr-empty">Все още няма импортирани резултати или рекордите се изчисляват. Опитайте отново след малко.</p>
+		</div>
+	<?php else : ?>
 
-		<?php tsr_page_breadcrumbs( 'Рекорди' ); ?>
+		<div class="tsr-rec__bar" data-tsr-rec-bar>
+			<div class="tsr-container tsr-rec__bar-in">
+				<label class="tsr-rec__search">
+					<span class="screen-reader-text">Търси състезание или бегач</span>
+					<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+					<input type="search" placeholder="Търси състезание или бегач" data-tsr-rec-q>
+				</label>
+				<div class="tsr-rec__seg" role="group" aria-label="Пол">
+					<button type="button" aria-pressed="true" data-g="">Двете</button>
+					<button type="button" aria-pressed="false" data-g="m">Мъже</button>
+					<button type="button" aria-pressed="false" data-g="f">Жени</button>
+				</div>
+				<nav class="tsr-rec__jump" aria-label="Към състезание">
+					<?php foreach ( $tsr_cards as $tsr_c ) : ?>
+						<a href="#<?php echo esc_attr( $tsr_slug( $tsr_c['race'] ) ); ?>"><?php echo esc_html( $tsr_c['race'] ); ?></a>
+					<?php endforeach; ?>
+					<a href="#rec-old">Стари трасета</a>
+				</nav>
+			</div>
+		</div>
 
-		<?php if ( empty( $records ) ) : ?>
-			<section class="tsr-prose-section">
-				<p class="tsr-empty">
-					Все още няма импортирани резултати или рекордите се изчисляват.
-					Опитайте отново след малко.
-				</p>
-			</section>
-		<?php else : ?>
+		<div class="tsr-container">
+			<?php tsr_page_breadcrumbs( 'Рекорди' ); ?>
 
-			<section class="tsr-prose-section">
-				<p>
-					Рекорд = най-бързо регистрирано финишно време за дадено трасе и
-					дистанция. Едно и също име на събитие се счита за едно и също
-					трасе, независимо от годината. Време 0:00:00 е DNF и не е рекорд;
-					време със средно темпо под 3:00 мин/км не се брои, докато не бъде
-					проверено.
-				</p>
-			</section>
-
-			<?php if ( array() !== $tsr_suspect && current_user_can( 'manage_options' ) ) : ?>
+			<?php if ( current_user_can( 'manage_options' ) && ( array() !== $tsr_data['suspect'] || array() !== $tsr_data['nogender'] ) ) : ?>
 				<section class="tsr-prose-section tsr-notice tsr-notice--info">
 					<h2>За проверка (виждат се само от администратор)</h2>
-					<p>Тези времена са с темпо под 3:00 мин/км и са извън рекордите. Провери протокола на състезанието.</p>
-					<ul>
-						<?php foreach ( $tsr_suspect as $tsr_s ) : ?>
-							<li>
-								<a href="<?php echo esc_url( get_permalink( $tsr_s['post_id'] ) ); ?>"><?php echo esc_html( $tsr_s['event'] . ' ' . ( $tsr_s['year'] ?: '' ) . ', ' . $tsr_s['dist'] ); ?></a>:
-								<?php echo esc_html( $tsr_s['name'] . ', ' . $tsr_s['time'] . ' (' . sprintf( '%d:%02d', intdiv( (int) round( $tsr_s['sec'] / $tsr_s['km'] ), 60 ), (int) round( $tsr_s['sec'] / $tsr_s['km'] ) % 60 ) . ' мин/км)' ); ?>
-							</li>
-						<?php endforeach; ?>
-					</ul>
+					<?php if ( array() !== $tsr_data['suspect'] ) : ?>
+						<p>Времена с темпо под 3:00 мин/км: извън рекордите, докато не се провери протоколът.</p>
+						<ul>
+							<?php foreach ( $tsr_data['suspect'] as $tsr_s ) : ?>
+								<li><a href="<?php echo esc_url( (string) get_permalink( (int) $tsr_s['post_id'] ) ); ?>"><?php echo esc_html( $tsr_s['race'] . ' ' . ( $tsr_s['year'] ?: '' ) . ', ' . tsr_runner_km( (float) $tsr_s['km'] ) ); ?></a>: <?php echo esc_html( $tsr_s['name'] . ', ' . $tsr_s['time'] . ' (' . tsr_record_pace( (int) $tsr_s['sec'], (float) $tsr_s['km'] ) . ')' ); ?></li>
+							<?php endforeach; ?>
+						</ul>
+					<?php endif; ?>
+					<?php if ( array() !== $tsr_data['nogender'] ) : ?>
+						<p>Бързи времена от таблици с мъже и жени заедно, за които полът на бегача не е известен: не са в рекордите.</p>
+						<ul>
+							<?php foreach ( $tsr_data['nogender'] as $tsr_s ) : ?>
+								<li><a href="<?php echo esc_url( (string) get_permalink( (int) $tsr_s['post_id'] ) ); ?>"><?php echo esc_html( $tsr_s['race'] . ' ' . ( $tsr_s['year'] ?: '' ) . ', ' . tsr_runner_km( (float) $tsr_s['km'] ) ); ?></a>: <?php echo esc_html( $tsr_s['name'] . ', ' . $tsr_s['time'] ); ?></li>
+							<?php endforeach; ?>
+						</ul>
+					<?php endif; ?>
 				</section>
 			<?php endif; ?>
 
-			<?php foreach ( $records as $event_name => $distances ) :
-				uksort( $distances, static fn( string $a, string $b ): int => array( (float) $a, $a ) <=> array( (float) $b, $b ) );
-				?>
-				<section class="tsr-records-event">
-					<h2 class="tsr-records-event__title">
-						<?php echo esc_html( $event_name ); ?>
-					</h2>
-					<div class="tsr-results-wrap">
-						<table class="tsr-results">
-							<thead>
-								<tr>
-									<th>Дистанция</th>
-									<th>Рекордно време</th>
-									<th>Атлет</th>
-									<th>Година</th>
-									<th>Резултати</th>
-								</tr>
-							</thead>
-							<tbody>
-								<?php foreach ( $distances as $dist_label => $rec ) : ?>
-									<tr>
-										<td><?php echo esc_html( $dist_label ); ?></td>
-										<td><strong><?php echo esc_html( $rec['time_str'] ); ?></strong></td>
-										<td><?php echo esc_html( $rec['name'] ); ?></td>
-										<td><?php echo $rec['year'] > 0 ? esc_html( (string) $rec['year'] ) : '-'; ?></td>
-										<td>
-											<a href="<?php echo esc_url( get_permalink( $rec['post_id'] ) ); ?>">
-												виж
-											</a>
-										</td>
-									</tr>
-								<?php endforeach; ?>
-							</tbody>
-						</table>
-					</div>
-				</section>
-			<?php endforeach; ?>
+			<?php if ( array() !== $tsr_holders ) : ?>
+				<div class="tsr-rec__sh"><h2>Рекордьори</h2><p>Най-много рекорди, всички трасета и години</p></div>
+				<div class="tsr-rec__holders">
+					<?php foreach ( $tsr_holders as $tsr_k => $tsr_n ) : ?>
+						<?php [ $tsr_g, $tsr_name ] = explode( '|', $tsr_k, 2 ); ?>
+						<div class="tsr-rec__holder<?php echo 'F' === $tsr_g ? ' is-f' : ''; ?>">
+							<b><?php echo (int) $tsr_n; ?></b>
+							<div><a href="<?php echo esc_url( $tsr_profile( $tsr_name ) ); ?>"><?php echo esc_html( $tsr_name ); ?></a><span><?php echo esc_html( ( 1 === $tsr_n ? 'рекорд' : 'рекорда' ) . ( 'F' === $tsr_g ? ' при жените' : ' при мъжете' ) ); ?></span></div>
+						</div>
+					<?php endforeach; ?>
+				</div>
+			<?php endif; ?>
 
-		<?php endif; ?>
+			<?php if ( array() !== $tsr_cards ) : ?>
+				<div class="tsr-rec__sh"><h2>Актуални трасета</h2><p>Дистанциите от последното издание на всяко състезание от календара</p></div>
+				<div class="tsr-rec__cards">
+					<?php foreach ( $tsr_cards as $tsr_c ) : ?>
+						<article class="tsr-rec__card" id="<?php echo esc_attr( $tsr_slug( $tsr_c['race'] ) ); ?>" data-s="<?php echo esc_attr( mb_strtolower( $tsr_c['race'] . ' ' . implode( ' ', array_map( static fn( array $r ): string => implode( ' ', array_column( $r['pair'], 'name' ) ), $tsr_c['rows'] ) ) ) ); ?>">
+							<div class="tsr-rec__ch">
+								<h3><?php echo esc_html( $tsr_c['race'] ); ?><?php if ( '' !== $tsr_c['course'] ) : ?> <span class="tsr-rec__course"><?php echo esc_html( $tsr_c['course'] ); ?></span><?php endif; ?></h3>
+								<span><?php echo esc_html( gmdate( 'j', $tsr_c['ts'] ) . ' ' . tsr_bg_month( (int) gmdate( 'n', $tsr_c['ts'] ) ) ); ?></span>
+							</div>
+							<div class="tsr-rec__colh" aria-hidden="true"><span></span><span>Мъже</span><span class="is-f">Жени</span></div>
+							<?php $tsr_n = count( $tsr_c['rows'] ); ?>
+							<?php foreach ( $tsr_c['rows'] as $tsr_i => $tsr_r ) : ?>
+								<?php [ $tsr_cl, $tsr_cc ] = $tsr_cats( $tsr_i, $tsr_n ); ?>
+								<div class="tsr-rec__row">
+									<div class="tsr-rec__k"><b><?php echo esc_html( tsr_runner_km( $tsr_r['km'] ) ); ?></b><?php if ( '' !== $tsr_cl ) : ?><i class="is-<?php echo esc_attr( $tsr_cc ); ?>"><?php echo esc_html( $tsr_cl ); ?></i><?php endif; ?><?php if ( '' === $tsr_c['course'] && '' !== $tsr_r['course'] ) : ?><small><?php echo esc_html( $tsr_r['course'] ); ?></small><?php endif; ?></div>
+									<?php $tsr_cell( $tsr_r['pair']['M'] ?? null, 'M', true ); ?>
+									<?php $tsr_cell( $tsr_r['pair']['F'] ?? null, 'F', true, $tsr_r['pair']['M'] ?? null ); ?>
+								</div>
+							<?php endforeach; ?>
+						</article>
+					<?php endforeach; ?>
+				</div>
+			<?php endif; ?>
 
-	</div>
+			<?php if ( array() !== $tsr_old ) : ?>
+				<div class="tsr-rec__sh" id="rec-old"><h2>Стари трасета и предишни издания</h2><p>Трасета и дистанции, които вече не се бягат</p></div>
+				<?php foreach ( $tsr_old as $tsr_race => $tsr_groups ) : ?>
+					<?php
+					$tsr_years = array_keys( $tsr_editions[ $tsr_race ] ?? array() );
+					$tsr_cnt   = array_sum( array_map( 'count', $tsr_groups ) );
+					$tsr_names = array();
+					foreach ( $tsr_groups as $tsr_list ) {
+						foreach ( $tsr_list as $tsr_r ) {
+							$tsr_names = array_merge( $tsr_names, array_column( $tsr_r['pair'], 'name' ) );
+						}
+					}
+					?>
+					<details class="tsr-rec__old" data-s="<?php echo esc_attr( mb_strtolower( $tsr_race . ' ' . implode( ' ', $tsr_names ) ) ); ?>">
+						<summary><?php echo esc_html( $tsr_race ); ?><span><?php echo esc_html( ( array() !== $tsr_years ? ( min( $tsr_years ) === max( $tsr_years ) ? min( $tsr_years ) : min( $tsr_years ) . '–' . max( $tsr_years ) ) . ' · ' : '' ) . $tsr_cnt . ( 1 === $tsr_cnt ? ' дистанция' : ' дистанции' ) ); ?></span></summary>
+						<?php foreach ( $tsr_groups as $tsr_course => $tsr_list ) : ?>
+							<?php if ( count( $tsr_groups ) > 1 || '' !== $tsr_course ) : ?>
+								<div class="tsr-rec__grp"><?php echo esc_html( '' === $tsr_course ? 'Други дистанции' : ( str_starts_with( $tsr_course, 'ново' ) ? 'Други дистанции · ' . $tsr_course : mb_strtoupper( mb_substr( $tsr_course, 0, 1 ) ) . mb_substr( $tsr_course, 1 ) ) ); ?></div>
+							<?php endif; ?>
+							<?php foreach ( $tsr_list as $tsr_r ) : ?>
+								<div class="tsr-rec__row">
+									<div class="tsr-rec__k"><b><?php echo esc_html( tsr_runner_km( $tsr_r['km'] ) ); ?></b></div>
+									<?php $tsr_cell( $tsr_r['pair']['M'] ?? null, 'M', true ); ?>
+									<?php $tsr_cell( $tsr_r['pair']['F'] ?? null, 'F', true, $tsr_r['pair']['M'] ?? null ); ?>
+								</div>
+							<?php endforeach; ?>
+						<?php endforeach; ?>
+					</details>
+				<?php endforeach; ?>
+			<?php endif; ?>
+			<p class="tsr-rec__empty" data-tsr-rec-empty hidden>Няма състезание или бегач с това име.</p>
+		</div>
+	<?php endif; ?>
 </main>
 
 <?php get_footer(); ?>

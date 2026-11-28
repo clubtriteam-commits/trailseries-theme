@@ -137,6 +137,15 @@ add_action( 'wp_enqueue_scripts', static function (): void {
 	}
 }, 25 );
 
+// ── Records page: search, men / women toggle ──────────────────────────────────
+add_action( 'wp_enqueue_scripts', static function (): void {
+	if ( ! is_page_template( 'page-rekordi.php' ) && ! is_page( 'rekordi' ) ) {
+		return;
+	}
+	$path = get_stylesheet_directory() . '/js/records.js';
+	wp_enqueue_script( 'tsr-records', get_stylesheet_directory_uri() . '/js/records.js', array(), (string) filemtime( $path ), array( 'in_footer' => true, 'strategy' => 'defer' ) );
+}, 25 );
+
 // ── Results page: find a name, open / close all sections ─────────────────────
 add_action( 'wp_enqueue_scripts', static function (): void {
 	if ( ! is_singular( 'ts_result' ) ) {
@@ -2872,6 +2881,7 @@ add_action( 'save_post_ts_partner', static function ( int $post_id ): void {
 
 // Runner profile and search (/runner/).
 require_once get_stylesheet_directory() . '/inc/standings.php';
+require_once get_stylesheet_directory() . '/inc/records.php';
 require_once get_stylesheet_directory() . '/inc/runner.php';
 require_once get_stylesheet_directory() . '/inc/runner-compare.php';
 
