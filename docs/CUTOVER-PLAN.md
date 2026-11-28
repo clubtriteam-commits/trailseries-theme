@@ -82,6 +82,11 @@ tonipetkov.runbg.net, test.runbg.net. Затова:
    - `wp-config.php`: новата база, префикс `to7_`, нови ключове (salts), `WP_DEBUG` false.
    - `.htaccess`: блоковете от staging (TSR security, xmlrpc, TSR performance, WordPress), **без**
      реда `AddHandler ...php85`.
+     **Добавяме и пренасочване към HTTPS и от `www` към `trailseries.bg` за всички адреса** (на staging го
+     няма: `http://stg…/` отговаря 200; старият сайт го прави само за началната страница, а за другите адреси
+     разчита на WordPress). Правило над блока на WordPress:
+     `RewriteCond %{HTTPS} off [OR]` + `RewriteCond %{HTTP_HOST} ^www\. [NC]` → `RewriteRule ^ https://trailseries.bg%{REQUEST_URI} [L,R=301]`.
+     След пускането: `curl -I http://trailseries.bg/някой-адрес/` и `https://www.trailseries.bg/` → 301 към `https://trailseries.bg/…`.
 6. `wp rewrite flush`, `wp cache flush`, махаме `.maintenance`.
 
 ### Фаза 2 — проверка (веднага след пускането)
