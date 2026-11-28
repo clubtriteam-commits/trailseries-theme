@@ -2638,6 +2638,26 @@ add_action( 'template_redirect', static function (): void {
 	exit;
 } );
 
+// Our sitemap is the only one: core's /wp-sitemap.xml is switched off, its addresses 301 to ours, and robots.txt names ours
+// (Search Console had the new map submitted as /sitemap.xml/ on 2026-11-28).
+add_filter( 'wp_sitemaps_enabled', '__return_false' );
+
+add_action( 'init', static function (): void {
+	$path = (string) wp_parse_url( (string) ( $_SERVER['REQUEST_URI'] ?? '' ), PHP_URL_PATH ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- only matched against a pattern.
+	if ( 1 === preg_match( '#^/wp-sitemap(-[a-z0-9_-]+)?\.xml$#i', $path ) ) {
+		wp_safe_redirect( home_url( '/sitemap.xml/' ), 301 );
+		exit;
+	}
+}, 1 );
+
+add_filter( 'robots_txt', static function ( string $output ): string {
+	$output = trim( (string) preg_replace( '#^Sitemap:.*$#mi', '', $output ) );
+	return $output . "
+
+Sitemap: " . home_url( '/sitemap.xml/' ) . "
+";
+}, 20 );
+
 /**
  * Build the sitemap XML: homepage, all published WP pages (calendar,
  * klasiraniya, rekordi, pravila, istoriya, rezultati, traseta, ...), all
