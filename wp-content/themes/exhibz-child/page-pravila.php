@@ -28,7 +28,7 @@ $tsr_pr_tabs = array(
 $tsr_pr_bonus = array(
 	array( '7 Hills Run', '20 септември', array( '26 км' => 20, '19 км' => 15, '13 км' => 10, '6 км' => 5 ) ),
 	array( 'Buhovo Half Marathon', '18 октомври', array( '21 км' => 20, '10 км' => 15 ) ),
-	array( 'The Cactus Run', '8 ноември', array( '21 км' => 20, '15 км' => 15, '7 км' => 10 ) ),
+	array( 'The Cactus Run', '8 ноември', array( '21,5 км' => 20, '15 км' => 15, '7 км' => 10 ) ),
 );
 
 // Participation rules (text of the old site's rules page, owner 2026-11-28).

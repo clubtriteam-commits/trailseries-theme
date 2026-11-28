@@ -54,7 +54,7 @@ $records = array();
 // embeds the results cache generation (tsr_cache_gen(), functions.php),
 // so any results write — import, admin edit, post deletion — invalidates
 // it without waiting out the TTL.
-$tsr_records_key = 'tsr_course_records6_g' . tsr_cache_gen();
+$tsr_records_key = 'tsr_course_records7_g' . tsr_cache_gen();
 $cached          = get_transient( $tsr_records_key );
 $tsr_suspect     = array(); // times under 3:00 min/km that were kept out: to be checked (shown to admins)
 if ( is_array( $cached ) && isset( $cached['records'] ) ) {
@@ -82,7 +82,9 @@ if ( is_array( $cached ) && isset( $cached['records'] ) ) {
 		$year        = (int) get_post_meta( $pid, '_tsr_season', true );
 		// A changed course keeps two records: the current course and the old one.
 		$since = '' !== $distance_km ? tsr_course_since( $event_base, (float) $distance_km ) : 0;
-		if ( $since > 0 && $year > 0 ) {
+		if ( in_array( $year, TSR_COURSE_ONEOFF[ tsr_runner_event_name( $event_base ) ] ?? array(), true ) ) {
+			$dist_key .= ' · трасе ' . $year;
+		} elseif ( $since > 0 && $year > 0 ) {
 			$dist_key .= $year >= $since ? ' · ново трасе от ' . $since : ' · старо трасе до ' . ( $since - 1 );
 		}
 

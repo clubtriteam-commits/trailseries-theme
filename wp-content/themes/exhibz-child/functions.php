@@ -1463,6 +1463,16 @@ if ( ! function_exists( 'tsr_track_result_stats' ) ) {
 }
 
 /**
+ * Editions run on a one-off course (race name => years): their times are
+ * records of that course only. Owner 2026-11-28: The Cactus Run 2021 had its
+ * own 5 / 10 / 15 km course; the classic course is 7 / 14 / 21 km and the new
+ * one (2025 on, no loops) 7 / 15 / 21.5 km.
+ */
+const TSR_COURSE_ONEOFF = array(
+	'The Cactus Run' => array( 2021 ),
+);
+
+/**
  * First year of the current course of a race distance, or 0 when the course
  * never changed: the "records from" year (tsr_track_records_from()) of the
  * current track of that race whose nominal distance is within 1 km. Results
