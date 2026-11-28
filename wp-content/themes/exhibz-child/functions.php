@@ -2882,6 +2882,7 @@ add_action( 'save_post_ts_partner', static function ( int $post_id ): void {
 } );
 
 // Runner profile and search (/runner/).
+require_once get_stylesheet_directory() . '/inc/security.php';
 require_once get_stylesheet_directory() . '/inc/standings.php';
 require_once get_stylesheet_directory() . '/inc/records.php';
 require_once get_stylesheet_directory() . '/inc/runner.php';
