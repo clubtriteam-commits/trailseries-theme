@@ -25,6 +25,9 @@ final class TSR_Result_Checks {
 	public const PACE_MIN = 2.75;
 	public const PACE_MAX = 20.0;
 
+	/** Times going backwards by this many seconds or less are timing noise (chip vs gun), not reported. */
+	public const ORDER_TOLERANCE = 5;
+
 	private function __construct() {}
 
 	/**
@@ -58,7 +61,7 @@ final class TSR_Result_Checks {
 			if ( null !== $km && $km > 0 ) {
 				$pace = $sec / 60 / $km;
 				if ( $pace < self::PACE_MIN || $pace > self::PACE_MAX ) {
-					$out[] = array( 'type' => 'pace', 'place' => $row->place, 'name' => $name, 'text' => sprintf( 'Място %s, %s: темпо %s мин/км за %s км е неправдоподобно.', $row->place ?? '-', $name, self::clock( (int) round( $pace * 60 ) ), rtrim( rtrim( number_format( $km, 2, '.', '' ), '0' ), '.' ) ) );
+					$out[] = array( 'type' => 'pace', 'place' => $row->place, 'name' => $name, 'text' => sprintf( 'Място %s, %s: темпо %s мин/км за %s км е неправдоподобно.', $row->place ?? '-', $name, self::pace( $pace ), rtrim( rtrim( number_format( $km, 2, '.', '' ), '0' ), '.' ) ) );
 				}
 			}
 			if ( $fin && null !== $row->place ) {
@@ -73,13 +76,19 @@ final class TSR_Result_Checks {
 		$prev = null;
 		foreach ( $placed as $place => $list ) {
 			foreach ( $list as [ $sec, $name ] ) {
-				if ( null !== $prev && $sec < $prev[0] && ( null === $winner || $sec >= $winner ) ) {
-					$out[] = array( 'type' => 'order', 'place' => $place, 'name' => $name, 'text' => sprintf( 'Място %d, %s: време %s е по-бързо от място %d (%s).', $place, $name, self::clock( $sec ), $prev[2], self::clock( $prev[0] ) ) );
+				if ( null !== $prev && $sec < $prev[0] - self::ORDER_TOLERANCE && ( null === $winner || $sec >= $winner ) ) {
+					$out[] = array( 'type' => 'order', 'place' => $place, 'name' => $name, 'text' => sprintf( 'Места %d и %d: времената не са по ред (%s, после %s). Едното вероятно е сгрешено.', $prev[2], $place, self::clock( $prev[0] ), self::clock( $sec ) ) );
 				}
 			}
 			$prev = array( max( array_column( $list, 0 ) ), '', $place );
 		}
 		return $out;
+	}
+
+	/** 4.5 min → "4:30". */
+	private static function pace( float $min ): string {
+		$s = (int) round( $min * 60 );
+		return sprintf( '%d:%02d', intdiv( $s, 60 ), $s % 60 );
 	}
 
 	private static function clock( int $s ): string {
