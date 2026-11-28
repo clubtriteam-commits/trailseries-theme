@@ -112,9 +112,12 @@ final class TSR_Renderer {
 		$cells = array();
 		foreach ( TSR_Schema::DISPLAY_COLUMNS as $column ) {
 			$cells[ $column ] = match ( $column ) {
-				'place'       => null === $row->place || TSR_Status::Finished !== $row->status
-					? '<span class="tsr-place">-</span>'
-					: '<span class="tsr-place' . ( $row->place <= 3 ? ' is-p' . $row->place : '' ) . '">' . (int) $row->place . '</span>',
+				// DNF / DNS / DSQ stand in the place column (owner 2026-11-28): that is the result.
+				'place'       => in_array( $row->status, array( TSR_Status::DidNotFinish, TSR_Status::DidNotStart, TSR_Status::Disqualified ), true )
+					? '<span class="tsr-place tsr-place--flag">' . esc_html( $row->status->value ) . '</span>'
+					: ( null === $row->place || TSR_Status::Finished !== $row->status
+						? '<span class="tsr-place">-</span>'
+						: '<span class="tsr-place' . ( $row->place <= 3 ? ' is-p' . $row->place : '' ) . '">' . (int) $row->place . '</span>' ),
 				'runner'      => '<span class="tsr-runner">' . esc_html( trim( $row->first_name . ' ' . $row->last_name ) ) . '</span>'
 					. ( '' !== trim( $row->team ) ? '<span class="tsr-team">' . esc_html( $row->team ) . '</span>' : '' ),
 				'bib'         => esc_html( $row->bib ),
@@ -135,9 +138,11 @@ final class TSR_Renderer {
 			TSR_Status::Finished       => '<b class="tsr-time">' . esc_html( $row->finish_time ) . '</b>',
 			TSR_Status::FinishedNoTime => '' !== $row->finish_time ? '<b class="tsr-time">' . esc_html( $row->finish_time ) . '</b>' : '<span class="tsr-flag">финиш без време</span>',
 			TSR_Status::OverTimeLimit  => trim( '<b class="tsr-time">' . esc_html( $row->finish_time ) . '</b> <span class="tsr-flag">извън лимита</span>' ),
-			// DNF, DNS, DSQ are set by the timing (a person). A time next to them is only a compromise (e.g. one lap) and is shown beside the label.
-			default                    => '<span class="tsr-flag">' . esc_html( $row->status->value ) . '</span>'
-				. ( '' !== $row->finish_time ? ' <span class="tsr-time tsr-time--dnf">' . esc_html( $row->finish_time ) . '</span>' : '' ),
+			// DNF, DNS, DSQ are set by the timing (a person) and shown in the place column. A time here is only a
+			// compromise (e.g. one lap) and is shown as a plain, muted time; no time = a dash.
+			default                    => '' !== $row->finish_time
+				? '<span class="tsr-time tsr-time--dnf">' . esc_html( $row->finish_time ) . '</span>'
+				: '<span class="tsr-time tsr-time--dnf">-</span>',
 		};
 	}
 }
