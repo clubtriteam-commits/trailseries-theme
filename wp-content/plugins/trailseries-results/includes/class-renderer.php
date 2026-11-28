@@ -26,13 +26,7 @@ final class TSR_Renderer {
 	 * @param float|null $km Race distance in km; null or 0 = unknown (pace shows "-").
 	 */
 	public static function table( TSR_Result_Set $set, ?float $km = null ): string {
-		$best = null; // winner's time: the fastest finisher
-		foreach ( $set->rows() as $row ) {
-			$s = self::seconds( $row );
-			if ( null !== $s && ( null === $best || $s < $best ) ) {
-				$best = $s;
-			}
-		}
+		$best = self::winner_seconds( $set );
 
 		$html = '<div class="tsr-results-wrap tsr-results-wrap--race"><table class="tsr-results tsr-results--race">';
 
@@ -61,6 +55,27 @@ final class TSR_Renderer {
 		$html .= '</table></div>';
 
 		return $html;
+	}
+
+	/**
+	 * The winner's time: the finisher placed highest (lowest place) with a
+	 * usable time. Not simply the fastest time in the table — a protocol can
+	 * list a faster time far down (a runner on another course, a typo), and
+	 * every gap must still read from the winner. Without places: the fastest.
+	 */
+	public static function winner_seconds( TSR_Result_Set $set ): ?int {
+		$best = null; // [ place, seconds ]
+		foreach ( $set->rows() as $row ) {
+			$s = self::seconds( $row );
+			if ( null === $s ) {
+				continue;
+			}
+			$key = array( $row->place ?? PHP_INT_MAX, $s );
+			if ( null === $best || $key < $best ) {
+				$best = $key;
+			}
+		}
+		return null === $best ? null : $best[1];
 	}
 
 	/** Finish time in seconds of a finisher with a usable time, else null. */

@@ -60,7 +60,7 @@ function tsr_results_summary( int $post_id ): ?array {
 		return null;
 	}
 	$out  = array( 'fin' => 0, 'out' => 0, 'winner' => '', 'time' => '' );
-	$best = null;
+	$best = null; // [ place, seconds ]: same winner rule as the table's gap column
 	foreach ( $set->rows() as $row ) {
 		$s = TSR_Renderer::seconds( $row );
 		if ( TSR_Status::Finished === $row->status || TSR_Status::FinishedNoTime === $row->status ) {
@@ -68,8 +68,8 @@ function tsr_results_summary( int $post_id ): ?array {
 		} else {
 			++$out['out'];
 		}
-		if ( null !== $s && ( null === $best || $s < $best ) ) {
-			$best          = $s;
+		if ( null !== $s && ( null === $best || array( $row->place ?? PHP_INT_MAX, $s ) < $best ) ) {
+			$best          = array( $row->place ?? PHP_INT_MAX, $s );
 			$out['winner'] = trim( $row->first_name . ' ' . $row->last_name );
 			$out['time']   = $row->finish_time;
 		}
