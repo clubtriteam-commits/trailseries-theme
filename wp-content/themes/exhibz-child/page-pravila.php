@@ -42,6 +42,10 @@ get_header();
 				Само финиширалите участници получават точки. DNS, DNF, DSQ и OTL не
 				носят точки.
 			</p>
+			<p>
+				Медали за финиширал няма. На Trail Series медалите са само за хората
+				на подиума.
+			</p>
 		</section>
 
 		<!-- ─── Distance categories ──────────────────────────────────────────── -->
@@ -121,6 +125,34 @@ get_header();
 					</table>
 				</div>
 
+				<div class="tsr-scoring-card tsr-scoring-card--bonus">
+					<div class="tsr-scoring-card__badge">&#9733; Бонус</div>
+					<h3 class="tsr-scoring-card__title">Бонус състезания <small>сезон 2026</small></h3>
+					<div class="tsr-scoring-card__max">до <strong>20</strong> точки</div>
+					<p class="tsr-scoring-card__formula">
+						Формула: <code>макс + 1 &minus; място</code>
+					</p>
+					<p class="tsr-scoring-card__note">
+						Дистанциите на бонус състезанието се подреждат по дължина: най-дългата носи до 20,
+						втората до 15, третата до 10, четвъртата до 5 точки.
+					</p>
+					<table class="tsr-scoring-card__table tsr-scoring-card__table--bonus">
+						<thead>
+							<tr><th>Място</th><th>1-ва</th><th>2-ра</th><th>3-та</th><th>4-та</th></tr>
+						</thead>
+						<tbody>
+							<?php for ( $i = 1; $i <= 20; $i++ ) : ?>
+								<tr>
+									<td><?php echo esc_html( $i ); ?></td>
+									<?php foreach ( array( 20, 15, 10, 5 ) as $max ) : ?>
+										<td><?php echo $i <= $max ? '<strong>' . esc_html( $max + 1 - $i ) . '</strong>' : '-'; ?></td>
+									<?php endforeach; ?>
+								</tr>
+							<?php endfor; ?>
+						</tbody>
+					</table>
+				</div>
+
 			</div><!-- .tsr-scoring-grid -->
 		</section>
 
@@ -186,6 +218,10 @@ get_header();
 				<li>
 					<strong>Само финиш носи точки</strong> - DNS, DNF, DSQ и OTL не
 					носят точки и не влизат в класирането.
+				</li>
+				<li>
+					<strong>Медали само за подиума</strong> - няма медал за финиширал;
+					медалите са само за подиума на дистанцията.
 				</li>
 				<li>
 					<strong>Категорията е на дистанцията, не на пола</strong> - всяка

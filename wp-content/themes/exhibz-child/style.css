@@ -916,6 +916,26 @@ h1, h2, h3, h4, h5, h6 {
 	border-top: 1px solid var(--tsr-border);
 }
 
+.tsr-scoring-card__note {
+	margin:     0;
+	padding:    0 1rem 0.75rem;
+	font-size:  0.8rem;
+	color:      var(--tsr-muted);
+	line-height: 1.45;
+}
+
+.tsr-scoring-card__table--bonus th,
+.tsr-scoring-card__table--bonus td {
+	padding:    0.3rem 0.35rem;
+	text-align: center;
+}
+
+.tsr-scoring-card__table--bonus th:first-child,
+.tsr-scoring-card__table--bonus td:first-child {
+	padding-left: 0.75rem;
+	text-align:   left;
+}
+
 .tsr-scoring-card__table thead th {
 	background: var(--tsr-bg);
 	font-weight: 700;
