@@ -1,0 +1,262 @@
+<title>Правила Trail Series</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Ubuntu:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: one calm reading column. Each section = a narrow label column on the left (title), content on the right; stacked on phones. One rule for points ("макс + 1 − място") shown once, instead of four tall tables. */
+:root{
+  --blue:#00aadd;--blue-dk:#00739c;--navy:#0a1628;--navy-2:#0d2040;--orange:#c4480f;
+  --text:#111827;--muted:#5b6472;--bg:#f2f4f7;--white:#fff;--border:#e2e6ea;--soft:#e0f1f8;--bonus-soft:#fbe9df;
+  --note-bg:#fff7ed;--note-bd:#fed7aa;--note-fg:#7c2d12;
+  --f-head:Ubuntu,Geist,system-ui,sans-serif;--f-body:Geist,system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--white);color:var(--text);font:400 17px/1.65 var(--f-body)}
+h1,h2,h3{font-family:var(--f-head);margin:0;line-height:1.15;text-wrap:balance}
+a{color:var(--blue-dk)}
+.in{max-width:1040px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.num{font-variant-numeric:tabular-nums}
+.mock-note{background:var(--note-bg);border-bottom:1px solid var(--note-bd);color:var(--note-fg);font-size:.82rem;padding-block:.5rem;text-align:center}
+
+.hero{background:radial-gradient(ellipse 60% 120% at 10% 0%,rgba(0,170,221,.2),transparent 60%),linear-gradient(160deg,var(--navy),var(--navy-2));color:#fff;padding-block:2.2rem 1.8rem}
+.kick{margin:0 0 .35rem;font-size:.72rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--blue)}
+.hero h1{font-size:clamp(1.9rem,5vw,2.8rem)}
+.hero p{margin:.6rem 0 0;color:#c6d2e3;max-width:60ch}
+
+/* in-page nav */
+.toc{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.96);border-bottom:1px solid var(--border)}
+.toc .in{display:flex;gap:.4rem;overflow-x:auto;padding-block:.6rem}
+.toc a{flex:0 0 auto;padding:.35rem .9rem;border-radius:999px;border:1px solid var(--border);font-size:.88rem;font-weight:600;color:var(--muted);text-decoration:none}
+.toc a:hover,.toc a:focus-visible{border-color:var(--navy);color:var(--navy)}
+
+/* key facts */
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;margin:1.6rem 0 0}
+.fact{padding:.9rem 1rem;border-radius:14px;background:var(--bg)}
+.fact b{display:block;font:700 1rem var(--f-head);color:var(--navy)}
+.fact span{font-size:.88rem;color:var(--muted);line-height:1.4;display:block;margin-top:.15rem}
+
+/* section = label left, content right */
+.sec{display:grid;gap:.6rem 2.5rem;padding-block:2.2rem;border-top:1px solid var(--border);margin-top:2.2rem}
+.sec:first-of-type{border-top:0;margin-top:.6rem}
+.sec__l h2{font-size:1.45rem;color:var(--navy)}
+.sec__l p{margin:.4rem 0 0;font-size:.9rem;color:var(--muted);line-height:1.45}
+.sec__c{min-width:0;max-width:68ch}
+.sec__c > p{margin:0 0 1rem}
+.sec__c h3{font-size:1.05rem;color:var(--navy);margin:1.8rem 0 .5rem}
+.sec__c h3:first-child{margin-top:0}
+
+/* the one rule */
+.rule{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;padding:1rem 1.2rem;border-radius:16px;background:linear-gradient(160deg,var(--navy),var(--navy-2));color:#fff;margin-bottom:1.2rem}
+.rule code{font:700 1.25rem var(--f-head);color:#fff;background:rgba(255,255,255,.1);padding:.25rem .7rem;border-radius:10px}
+.rule span{font-size:.9rem;color:#c6d2e3;flex:1 1 220px}
+
+/* max points list */
+.max{display:grid;gap:.5rem;margin:0 0 1.4rem;padding:0;list-style:none}
+.max li{display:grid;grid-template-columns:4.2rem minmax(0,1fr);align-items:center;gap:1rem;padding:.7rem 1rem;border:1px solid var(--border);border-radius:14px}
+.max .p{font:700 1.7rem/1 var(--f-head);color:var(--blue-dk);text-align:center}
+.max .p small{display:block;font:600 .62rem var(--f-body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:.2rem}
+.max b{display:block}
+.max span{font-size:.88rem;color:var(--muted)}
+.max li.is-bonus{border-color:#f0c4ad;background:#fffaf7}
+.max li.is-bonus .p{color:var(--orange)}
+
+/* calculator */
+.calc{display:grid;gap:.8rem;padding:1rem 1.2rem;border-radius:16px;background:var(--bg);margin-bottom:1.2rem}
+.calc h3{margin:0;font-size:1rem}
+.calc__row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:end}
+.calc label{display:grid;gap:.2rem;font-size:.78rem;font-weight:600;color:var(--muted)}
+.calc select,.calc input{height:44px;padding:0 .8rem;border:1.5px solid var(--border);border-radius:10px;background:#fff;font:500 1rem var(--f-body);color:var(--text)}
+.calc input{width:6.5rem}
+.calc select:focus-visible,.calc input:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+.calc__out{margin-left:auto;font:700 1.9rem/1 var(--f-head);color:var(--navy);white-space:nowrap}
+.calc__out small{font:500 .85rem var(--f-body);color:var(--muted)}
+
+details.more{border:1px solid var(--border);border-radius:14px;padding:.2rem 1rem}
+details.more summary{cursor:pointer;padding:.6rem 0;font-weight:600;color:var(--blue-dk)}
+.tbl{overflow-x:auto;padding-bottom:.6rem}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{padding:.35rem .5rem;text-align:center;border-top:1px solid var(--border)}
+th{font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border-top:0}
+th:first-child,td:first-child{text-align:left}
+td.z{color:#b6bdc7}
+
+/* bonus races */
+.races{display:grid;gap:.6rem;margin:0;padding:0;list-style:none}
+.race{padding:.85rem 1rem;border:1px solid var(--border);border-radius:14px}
+.race b{font:700 1.02rem var(--f-head);color:var(--navy)}
+.race small{color:var(--muted);font-size:.82rem;margin-left:.4rem}
+.pills{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.5rem}
+.pill{display:inline-flex;align-items:center;gap:.4rem;padding:.2rem .3rem .2rem .7rem;border-radius:999px;background:var(--bg);font-size:.88rem;font-weight:600}
+.pill i{font-style:normal;padding:.1rem .55rem;border-radius:999px;background:var(--orange);color:#fff;font-size:.78rem;font-weight:700}
+
+/* plain rules */
+.list{margin:0;padding:0;list-style:none;display:grid;gap:.1rem}
+.list li{padding:.75rem 0;border-top:1px solid var(--border)}
+.list li:first-child{border-top:0;padding-top:0}
+.list b{color:var(--navy)}
+.acc{border-top:1px solid var(--border)}
+.acc:last-of-type{border-bottom:1px solid var(--border)}
+.acc summary{display:flex;justify-content:space-between;align-items:center;gap:1rem;cursor:pointer;list-style:none;padding:.95rem 0;font:700 1.05rem var(--f-head);color:var(--navy)}
+.acc summary::-webkit-details-marker{display:none}
+.acc summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .15s;flex:0 0 auto}
+.acc[open] summary::after{transform:rotate(-135deg)}
+.acc ul{margin:0 0 1rem;padding-left:1.1rem;display:grid;gap:.55rem}
+.contact{margin-top:1.2rem;padding:1rem 1.2rem;border-radius:14px;background:var(--soft)}
+.contact b{color:var(--navy)}
+
+.how{background:var(--note-bg);border:1px solid var(--note-bd);border-radius:16px;padding:1rem 1.1rem;margin-block:2.5rem;font-size:.93rem}
+.how h2{font-size:1.05rem;color:var(--note-fg);margin-bottom:.4rem}
+.how ul,.how ol{margin:.3rem 0 .8rem;padding-left:1.2rem}
+.how li{margin:.3rem 0;max-width:80ch}
+
+@media (min-width:860px){
+  .sec{grid-template-columns:220px minmax(0,1fr)}
+  .sec__l{position:sticky;top:4.2rem;align-self:start}
+  .facts{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media (prefers-reduced-motion:reduce){.acc summary::after{transition:none}}
+</style>
+
+<div class="mock-note"><div class="in">Мокъп на страница „Правила“. Текстовете са същите като на staging, променена е само подредбата. Калкулаторът работи.</div></div>
+
+<header class="hero"><div class="in">
+  <p class="kick">Trail Series</p>
+  <h1>Правила</h1>
+  <p>Как се печелят точки в годишния ранкинг и какво се очаква от всеки участник на трасето.</p>
+</div></header>
+
+<nav class="toc" aria-label="Съдържание"><div class="in">
+  <a href="#tochki">Точки</a><a href="#bonus">Бонус състезания</a><a href="#ranking">Ранкинг</a><a href="#uchastie">Правила за участие</a>
+</div></nav>
+
+<div class="in">
+
+  <div class="facts">
+    <div class="fact"><b>Два ранкинга</b><span>Отделно за мъже и за жени. Възрастта няма значение.</span></div>
+    <div class="fact"><b>Само финиш носи точки</b><span>DNS, DNF, DSQ и OTL не носят точки.</span></div>
+    <div class="fact"><b>Медали само за подиума</b><span>Няма медал за финиширал.</span></div>
+    <div class="fact"><b>Без деца и щафети</b><span>Детските бягания и щафетите не носят точки.</span></div>
+  </div>
+
+  <section class="sec" id="tochki">
+    <div class="sec__l"><h2>Точки</h2><p>Едно правило за всички дистанции.</p></div>
+    <div class="sec__c">
+      <div class="rule num"><code>точки = макс + 1 − място</code><span>Победителят взима максимума на дистанцията. Всяко следващо място взима с 1 точка по-малко.</span></div>
+
+      <h3>Колко е максимумът?</h3>
+      <ul class="max num">
+        <li><div class="p">5<small>точки</small></div><div><b>Къса дистанция</b><span>под 8 км · точки за първите 5</span></div></li>
+        <li><div class="p">10<small>точки</small></div><div><b>Средна дистанция</b><span>8–13,9 км · точки за първите 10</span></div></li>
+        <li><div class="p">15<small>точки</small></div><div><b>Дълга дистанция</b><span>14 км и повече · точки за първите 15</span></div></li>
+        <li class="is-bonus"><div class="p">20<small>точки</small></div><div><b>Най-дългата дистанция в бонус състезание</b><span>точки за първите 20 · останалите дистанции: 15, 10 и 5</span></div></li>
+      </ul>
+
+      <div class="calc">
+        <h3>Провери колко точки носи едно място</h3>
+        <div class="calc__row">
+          <label for="c-max">Дистанция
+            <select id="c-max">
+              <option value="5">Къса (под 8 км)</option>
+              <option value="10" selected>Средна (8–13,9 км)</option>
+              <option value="15">Дълга (14+ км)</option>
+              <option value="20">Бонус: най-дългата</option>
+              <option value="15">Бонус: втората</option>
+              <option value="10">Бонус: третата</option>
+              <option value="5">Бонус: четвъртата</option>
+            </select>
+          </label>
+          <label for="c-place">Място
+            <input id="c-place" type="number" min="1" max="200" value="3" inputmode="numeric">
+          </label>
+          <div class="calc__out num" aria-live="polite"><span id="c-out">8</span> <small>точки</small></div>
+        </div>
+      </div>
+
+      <details class="more">
+        <summary>Виж пълната таблица по места</summary>
+        <div class="tbl"><table class="num" id="full"><thead><tr><th>Място</th><th>Макс 5</th><th>Макс 10</th><th>Макс 15</th><th>Макс 20</th></tr></thead><tbody></tbody></table></div>
+      </details>
+    </div>
+  </section>
+
+  <section class="sec" id="bonus">
+    <div class="sec__l"><h2>Бонус състезания</h2><p>Сезон 14 (2026)</p></div>
+    <div class="sec__c">
+      <p>В бонус състезание точките не зависят от километрите, а от реда на дистанцията в самото състезание: най-дългата носи най-много.</p>
+      <ul class="races num">
+        <li class="race"><b>7 Hills Run</b><small>20 септември</small>
+          <div class="pills"><span class="pill">26 км <i>20 т.</i></span><span class="pill">19 км <i>15 т.</i></span><span class="pill">13 км <i>10 т.</i></span><span class="pill">6 км <i>5 т.</i></span></div></li>
+        <li class="race"><b>Buhovo Half Marathon</b><small>18 октомври</small>
+          <div class="pills"><span class="pill">21 км <i>20 т.</i></span><span class="pill">10 км <i>15 т.</i></span></div></li>
+        <li class="race"><b>The Cactus Run</b><small>8 ноември</small>
+          <div class="pills"><span class="pill">21 км <i>20 т.</i></span><span class="pill">15 км <i>15 т.</i></span><span class="pill">7 км <i>10 т.</i></span></div></li>
+      </ul>
+      <p style="margin-top:1rem;color:var(--muted);font-size:.93rem">Пример: победителят на 7 км в The Cactus Run получава 10 точки вместо 5, а 20-ият на 26 км в 7 Hills Run получава 1 точка.</p>
+    </div>
+  </section>
+
+  <section class="sec" id="ranking">
+    <div class="sec__l"><h2>Годишен ранкинг</h2><p>Как се подреждат бегачите в края на сезона.</p></div>
+    <div class="sec__c">
+      <ul class="list">
+        <li><b>Събират се всички стартове.</b> Няма задължителен брой: натрупват се точките от всички завършени стартове в сезона.</li>
+        <li><b>Мъже и жени отделно.</b> Точките са по мястото в класирането на съответния пол, по едни и същи правила.</li>
+        <li><b>При равни точки</b> предимство има участникът с повече подиуми. При равен брой подиуми: с повече първи, после втори, после трети места.</li>
+        <li><b>Категорията е на дистанцията, не на пола.</b> Всяка дистанция на дадено събитие се класифицира веднъж.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="sec" id="uchastie">
+    <div class="sec__l"><h2>Правила за участие</h2><p>Важат за всяко състезание от сериите.</p></div>
+    <div class="sec__c">
+      <p>Всеки участник в Trail Series се задължава да спазва маркировката и да следва обозначеното трасе.</p>
+      <details class="acc" open><summary>Трасе и маркировка</summary><ul>
+        <li>Маркировка има на всеки 200 метра или по-често: флагчета, ленти, маркировка със спрей или друга.</li>
+        <li>Ако участник се обърка или изгуби, трябва да се върне в изходната точка и след това да продължи надпреварата.</li></ul></details>
+      <details class="acc"><summary>Класиране и дисквалификация</summary><ul>
+        <li>Участниците се класират по реда на завършване в дистанцията, за която са регистрирани. Преместване на друга дистанция може да се направи само преди старта.</li>
+        <li>Времеизмерване и класиране има само за завършилите по маркираното трасе.</li>
+        <li>Ако участник скъси трасето, следва дисквалификация от главния съдия или организатора. Ако забележите такова нещо, съобщете до 10 минути след като финиширате.</li>
+        <li>Дисквалификацията се извършва от главния съдия след изслушване на жалбата.</li>
+        <li>Статусите DNF, DNS и DSQ се определят от времеизмерването. Време до статус DNF е само информативно и не е финиш.</li></ul></details>
+      <details class="acc"><summary>Жалби</summary><ul>
+        <li>Ако не бъде подадена жалба, резултатите остават такива, каквито са записани от съдиите на финала. Други решения може да вземе главният съдия или организаторът.</li></ul></details>
+      <details class="acc"><summary>Отмяна и опазване на природата</summary><ul>
+        <li>Организаторите могат да отменят или прекратят състезанието във всеки момент по съображения за сигурност.</li>
+        <li>Участниците опазват околната среда, не увреждат растителни и животински видове, спазват изискванията в национални паркове и защитени местности и не палят огън извън определените места.</li></ul></details>
+      <div class="contact"><b>Имаш оплакване или въпрос?</b> Пиши на info@trailseries.bg</div>
+    </div>
+  </section>
+
+  <section class="how">
+    <h2>Какво се променя спрямо сегашната страница</h2>
+    <ul>
+      <li><b>Едно правило вместо четири дълги таблици:</b> „точки = макс + 1 − място“ и четири реда с максимума (5, 10, 15, 20). Пълната таблица по места остава, но е свита.</li>
+      <li><b>Четирите най-важни неща най-отгоре</b> като кратки карти.</li>
+      <li><b>Калкулатор:</b> избираш дистанция и място, виждаш точките.</li>
+      <li><b>Бонус състезанията като три карти</b> с дистанциите и точките, вместо две таблици. Добавих и датите.</li>
+      <li><b>Правилата за участие са сгъваеми</b> по теми, първата е отворена.</li>
+      <li><b>Лента за бързо прескачане</b> между разделите, която остава горе при скролиране.</li>
+      <li>Махнати са разделът „Обобщение“ и повторенията (едно и също правило сега е на 2 до 3 места).</li>
+    </ul>
+    <h2>Въпроси</h2>
+    <ol>
+      <li>Искаш ли калкулатора, или е излишен?</li>
+      <li>Правилата за участие: сгъваеми (както тук) или всички отворени?</li>
+    </ol>
+  </section>
+</div>
+
+<script>
+(function(){
+  var tb=document.querySelector('#full tbody'),h='';
+  for(var p=1;p<=20;p++){h+='<tr><td>'+p+'</td>';[5,10,15,20].forEach(function(m){h+=p<=m?'<td><b>'+(m+1-p)+'</b></td>':'<td class="z">-</td>';});h+='</tr>';}
+  tb.innerHTML=h;
+  var m=document.getElementById('c-max'),pl=document.getElementById('c-place'),o=document.getElementById('c-out');
+  function upd(){var mx=+m.value,p=parseInt(pl.value,10);o.textContent=(p>=1&&p<=mx)?(mx+1-p):0;}
+  m.addEventListener('change',upd);pl.addEventListener('input',upd);upd();
+})();
+</script>
