@@ -111,14 +111,14 @@ function tsr_hub_title( WP_Post $post ): string {
 
 /**
  * Heading of one section card: "21 км" + "Мъже" when the category label is
- * just distance and gender (and the post knows both), else the label itself.
+ * just distance (or a number of laps, e.g. "2 Laps Мъже") and gender (and the post knows both), else the label itself.
  *
  * @return array{0:string,1:string} [ title, gender pill ('' = none) ]
  */
 function tsr_section_heading( WP_Post $post, string $label ): array {
 	$km     = (float) get_post_meta( $post->ID, '_tsr_distance_km', true );
 	$gender = function_exists( 'tsr_race_gender' ) ? tsr_race_gender( $post ) : '';
-	if ( $km > 0 && in_array( $gender, array( 'M', 'F' ), true ) && preg_match( '/^\s*[\d.,]+\s*(?:KM|КМ|K|К)\.?\s*(?:МЪЖЕ|ЖЕНИ|MEN|WOMEN)?\s*$/iu', $label ) ) {
+	if ( $km > 0 && in_array( $gender, array( 'M', 'F' ), true ) && preg_match( '/^\s*[\d.,]+\s*(?:KM|КМ|K|К|LAPS?)\.?\s*(?:МЪЖЕ|ЖЕНИ|MEN|WOMEN)?\s*$/iu', $label ) ) {
 		return array( tsr_runner_km( $km ), 'M' === $gender ? 'Мъже' : 'Жени' );
 	}
 	return array( $label, '' );
