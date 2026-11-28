@@ -80,7 +80,7 @@ tonipetkov.runbg.net, test.runbg.net. Затова:
    - Копираме от staging същите елементи: core, `wp-content` (темата, плъгините, uploads).
    - Обединяваме старите uploads (фаза 0, т. 4).
    - `wp-config.php`: новата база, префикс `to7_`, нови ключове (salts), `WP_DEBUG` false.
-   - `.htaccess`: блоковете от staging (TSR security, xmlrpc, TSR performance, WordPress), **без**
+   - `.htaccess`: блоковете от staging (TSR security, xmlrpc, TSR headers, TSR performance, WordPress), **без**
      реда `AddHandler ...php85`.
      **Добавяме и пренасочване към HTTPS и от `www` към `trailseries.bg` за всички адреса** (на staging го
      няма: `http://stg…/` отговаря 200; старият сайт го прави само за началната страница, а за другите адреси
