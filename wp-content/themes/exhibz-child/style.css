@@ -8802,3 +8802,34 @@ h1, h2, h3, h4, h5, h6 {
 	letter-spacing: 0.04em;
 	color:          var(--tsr-muted);
 }
+
+/* Trail Series panel on phones (owner 2026-11-28): title and link stacked, an odd last button
+   spans the full row, race cards wrap their links instead of overflowing. */
+@media (max-width: 768px) {
+	.tsr-mega__head {
+		flex-direction: column;
+		align-items:    flex-start;
+		gap:            0.15rem;
+	}
+
+	.tsr-mega__title {
+		white-space: nowrap;
+	}
+
+	.tsr-mega__main li:last-child:nth-child(odd) {
+		grid-column: 1 / -1;
+	}
+
+	.tsr-mega__main--row2 {
+		margin-top: 0.5rem;
+	}
+
+	.tsr-mega__race {
+		min-width: 0;
+	}
+
+	.tsr-mega__race-links {
+		flex-wrap: wrap;
+		gap:       0 0.8rem;
+	}
+}
