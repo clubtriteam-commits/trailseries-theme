@@ -821,13 +821,12 @@ function tsr_runner_count( int $n, string $one, string $many ): string {
  * @return array{rank:int, points:int, of:int}|null
  */
 function tsr_runner_standing( string $name, int $season ): ?array {
-	$hit = get_transient( sprintf( 'tsr_standings5_g%d_s%d', tsr_cache_gen(), $season ) );
-	if ( ! is_array( $hit ) || ! isset( $hit['standings'] ) ) {
-		return null;
-	}
+	// Computed on demand (inc/standings.php), so a cold ranking cache no longer hides the rank.
+	$hit = tsr_season_standings( $season );
+	$key = mb_strtolower( $name );
 	foreach ( array( 'm', 'f' ) as $g ) {
 		foreach ( (array) ( $hit['standings'][ $g ] ?? array() ) as $i => $a ) {
-			if ( 0 === strcasecmp( (string) $a['name'], $name ) ) {
+			if ( mb_strtolower( (string) $a['name'] ) === $key ) {
 				return array( 'rank' => $i + 1, 'points' => (int) $a['points'], 'of' => count( $hit['standings'][ $g ] ) );
 			}
 		}
@@ -979,7 +978,7 @@ function tsr_runner_profile_print( string $name, array $rows, array $mates = arr
 					<div class="tsr-rp-sn__tile"><small>Точки</small><b><?php echo (int) $standing['points']; ?></b><span><a href="<?php echo esc_url( $rank_url ); ?>">годишен ранкинг</a></span></div>
 				<?php else : ?>
 					<div class="tsr-rp-sn__tile"><small>Последен старт</small><b><?php echo (int) $last['year']; ?></b><span><?php echo esc_html( $last['event'] ); ?></span></div>
-					<div class="tsr-rp-sn__tile"><small>Точки</small><b><?php echo array() === $cur ? '0' : '-'; // a start this season but the ranking cache is cold: do not claim 0 points. ?></b><span><a href="<?php echo esc_url( $rank_url ); ?>">годишен ранкинг</a></span></div>
+					<div class="tsr-rp-sn__tile"><small>Точки</small><b>0</b><span>още не си в <a href="<?php echo esc_url( $rank_url ); ?>">ранкинга</a></span></div>
 				<?php endif; ?>
 			</div>
 
