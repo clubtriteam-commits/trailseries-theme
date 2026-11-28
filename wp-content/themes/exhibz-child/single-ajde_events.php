@@ -227,7 +227,7 @@ while ( have_posts() ) :
 						<?php endif; ?>
 						<dl>
 							<?php if ( '' !== $tsr_place ) : ?><div><dt>Място</dt><dd><?php echo esc_html( $tsr_place ); ?></dd></div><?php endif; ?>
-							<?php if ( $tsr_tracks ) : ?><div><dt>Дистанции</dt><dd><?php echo esc_html( implode( ' · ', array_map( static fn( array $t ): string => str_replace( ' км', '', $tsr_km_label( $t ) ), $tsr_tracks ) ) . ' км' ); ?></dd></div><?php endif; ?>
+							<?php if ( $tsr_tracks ) : ?><div><dt>Дистанции</dt><dd><?php echo esc_html( implode( ' / ', array_map( $tsr_km_label, $tsr_tracks ) ) ); ?></dd></div><?php endif; ?>
 							<?php if ( '' !== $tsr_surface ) : ?><div><dt>Настилка</dt><dd><?php echo esc_html( $tsr_surface ); ?></dd></div><?php endif; ?>
 							<?php if ( '' !== $tsr_kids ) : ?><div><dt>Детско бягане</dt><dd><?php echo esc_html( $tsr_kids ); ?></dd></div><?php endif; ?>
 							<?php if ( '' !== $tsr_from_fee ) : ?><div><dt>Такса</dt><dd><?php echo esc_html( $tsr_from_fee ); ?></dd></div><?php endif; ?>
