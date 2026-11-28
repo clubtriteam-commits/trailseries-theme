@@ -54,7 +54,7 @@ $records = array();
 // embeds the results cache generation (tsr_cache_gen(), functions.php),
 // so any results write — import, admin edit, post deletion — invalidates
 // it without waiting out the TTL.
-$tsr_records_key = 'tsr_course_records3_g' . tsr_cache_gen();
+$tsr_records_key = 'tsr_course_records4_g' . tsr_cache_gen();
 $cached          = get_transient( $tsr_records_key );
 $tsr_suspect     = array(); // times under 3:00 min/km that were kept out: to be checked (shown to admins)
 if ( is_array( $cached ) && isset( $cached['records'] ) ) {

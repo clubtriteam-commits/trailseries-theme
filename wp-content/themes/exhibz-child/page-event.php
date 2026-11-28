@@ -88,7 +88,7 @@ if ( ! is_array( $tsr_event_index ) ) {
 }
 $tsr_known_event = $tsr_searching && isset( $tsr_event_index[ $tsr_event_slug ] );
 
-$tsr_event_key = 'tsr_event3_g' . tsr_cache_gen() . '_' . md5( $tsr_event_slug );
+$tsr_event_key = 'tsr_event4_g' . tsr_cache_gen() . '_' . md5( $tsr_event_slug );
 $tsr_event_hit = $tsr_known_event ? get_transient( $tsr_event_key ) : false;
 
 // ── Branch B: single event history ───────────────────────────────────────────
