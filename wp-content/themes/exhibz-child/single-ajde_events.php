@@ -397,7 +397,8 @@ while ( have_posts() ) :
 						<div class="tsr-ev2__cause">
 							<span class="tsr-ev2__cause-i" aria-hidden="true">🎗</span>
 							<div>
-								<b><?php echo esc_html( ( '' !== $tsr_cause['kicker'] ? $tsr_cause['kicker'] . ': ' : '' ) . $tsr_cause['title'] ); ?></b>
+								<?php $tsr_ck = trim( (string) preg_replace( '/^[^\p{L}\p{N}]+/u', '', $tsr_cause['kicker'] ) ); // the icon beside it already carries the ribbon ?>
+								<b><?php echo esc_html( ( '' !== $tsr_ck ? $tsr_ck . ': ' : '' ) . $tsr_cause['title'] ); ?></b>
 								<?php if ( '' !== $tsr_cause['text'] ) : ?><span><?php echo esc_html( $tsr_cause['text'] ); ?></span><?php endif; ?>
 							</div>
 							<?php if ( $tsr_cause['links'] ) : ?>

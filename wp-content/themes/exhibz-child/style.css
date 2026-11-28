@@ -10238,6 +10238,7 @@ h1, h2, h3, h4, h5, h6 {
 .tsr-ev2__fact dd { margin: 0; font-weight: 700; text-align: right; }
 .tsr-ev2__fact-cta { padding: .4rem 1.2rem 1.2rem; }
 .tsr-ev2__btn {
+	box-sizing:      border-box;
 	display:         inline-flex;
 	align-items:     center;
 	justify-content: center;
@@ -10305,9 +10306,9 @@ h1, h2, h3, h4, h5, h6 {
 /* programme + fees */
 .tsr-ev2__two { display: grid; gap: 1.6rem; }
 .tsr-ev2__tl { margin: 1.1rem 0 0; padding: 0; list-style: none; font-variant-numeric: tabular-nums; }
-.tsr-ev2__tl li { position: relative; display: grid; grid-template-columns: 6.2rem minmax(0, 1fr); gap: 1rem; padding: 0 0 1.2rem; }
-.tsr-ev2__tl li::before { content: ""; position: absolute; top: .45rem; left: 6.65rem; width: 11px; height: 11px; border-radius: 50%; background: var(--tsr-orange); box-shadow: 0 0 0 4px #fde6da; }
-.tsr-ev2__tl li::after { content: ""; position: absolute; top: 1.2rem; bottom: -.3rem; left: calc(6.65rem + 5px); width: 1px; background: var(--tsr-border); }
+.tsr-ev2__tl li { position: relative; display: grid; grid-template-columns: 7.6rem minmax(0, 1fr); gap: 1rem; padding: 0 0 1.2rem; }
+.tsr-ev2__tl li::before { content: ""; position: absolute; top: .45rem; left: 8.05rem; width: 11px; height: 11px; border-radius: 50%; background: var(--tsr-orange); box-shadow: 0 0 0 4px #fde6da; }
+.tsr-ev2__tl li::after { content: ""; position: absolute; top: 1.2rem; bottom: -.3rem; left: calc(8.05rem + 5px); width: 1px; background: var(--tsr-border); }
 .tsr-ev2__tl li:last-child::after { display: none; }
 .tsr-ev2__tl b { padding-right: .4rem; color: var(--tsr-navy); font: 700 1.05rem Ubuntu, sans-serif; text-align: right; }
 .tsr-ev2__tl span { padding-left: 1.2rem; }
