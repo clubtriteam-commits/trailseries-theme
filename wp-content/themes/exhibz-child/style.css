@@ -8853,3 +8853,11 @@ h1, h2, h3, h4, h5, h6 {
 		gap:       0 0.8rem;
 	}
 }
+
+/* /pravila/: sub-headings of the participation rules */
+.tsr-prose-section h3 {
+	margin:      1.5rem 0 0.5rem;
+	font-size:   1.05rem;
+	font-weight: 800;
+	color:       var(--tsr-navy);
+}
