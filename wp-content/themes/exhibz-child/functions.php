@@ -1463,6 +1463,37 @@ if ( ! function_exists( 'tsr_track_result_stats' ) ) {
 }
 
 /**
+ * First year of the current course of a race distance, or 0 when the course
+ * never changed: the "records from" year (tsr_track_records_from()) of the
+ * current track of that race whose nominal distance is within 1 km. Results
+ * of earlier years were run on an older course and hold their own records
+ * (owner 2026-11-28: The Cactus Run has a new course from 2025).
+ */
+function tsr_course_since( string $event_base, float $km ): int {
+	static $by = null;
+	if ( null === $by ) {
+		$by = array();
+		foreach ( tsr_tracks_events() as $event ) {
+			foreach ( (array) ( $event['tracks'] ?? array() ) as $tr ) {
+				$nominal = tsr_track_nominal_km( $tr );
+				$from    = tsr_track_records_from( $tr );
+				if ( null !== $nominal && $from > 0 && 'current' === tsr_track_status( $tr ) ) {
+					$by[ tsr_runner_event_name( (string) $event['name'] ) ][] = array( $nominal, $from );
+				}
+			}
+		}
+	}
+	$best = null;
+	foreach ( $by[ tsr_runner_event_name( $event_base ) ] ?? array() as [ $nominal, $from ] ) {
+		$diff = abs( $nominal - $km );
+		if ( $diff <= 1.0 && ( null === $best || $diff < $best[0] ) ) {
+			$best = array( $diff, $from );
+		}
+	}
+	return null === $best ? 0 : $best[1];
+}
+
+/**
  * Is this results table a kids run or a relay? They hold no course records and
  * score no points (owner 2026-11-28). By the table's title (деца, kids, девойки,
  * юноши, джуджета, 1000 м, щафета, отбори, ИЗГУБЕНИ = runners who went off course; also ОББ Vertical Run, a stair

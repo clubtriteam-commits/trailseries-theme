@@ -54,7 +54,7 @@ $records = array();
 // embeds the results cache generation (tsr_cache_gen(), functions.php),
 // so any results write — import, admin edit, post deletion — invalidates
 // it without waiting out the TTL.
-$tsr_records_key = 'tsr_course_records5_g' . tsr_cache_gen();
+$tsr_records_key = 'tsr_course_records6_g' . tsr_cache_gen();
 $cached          = get_transient( $tsr_records_key );
 $tsr_suspect     = array(); // times under 3:00 min/km that were kept out: to be checked (shown to admins)
 if ( is_array( $cached ) && isset( $cached['records'] ) ) {
@@ -80,6 +80,11 @@ if ( is_array( $cached ) && isset( $cached['records'] ) ) {
 		$distance_km = (string) ( get_post_meta( $pid, '_tsr_distance_km', true ) ?: '' );
 		$dist_key    = '' !== $distance_km ? $distance_km . ' км' : 'н/д';
 		$year        = (int) get_post_meta( $pid, '_tsr_season', true );
+		// A changed course keeps two records: the current course and the old one.
+		$since = '' !== $distance_km ? tsr_course_since( $event_base, (float) $distance_km ) : 0;
+		if ( $since > 0 && $year > 0 ) {
+			$dist_key .= $year >= $since ? ' · ново трасе от ' . $since : ' · старо трасе до ' . ( $since - 1 );
+		}
 
 		// Load stored result set JSON.
 		$json_raw = get_post_meta( $pid, '_tsr_result_set', true );
@@ -191,7 +196,7 @@ if ( is_array( $cached ) && isset( $cached['records'] ) ) {
 			<?php endif; ?>
 
 			<?php foreach ( $records as $event_name => $distances ) :
-				ksort( $distances );
+				uksort( $distances, static fn( string $a, string $b ): int => array( (float) $a, $a ) <=> array( (float) $b, $b ) );
 				?>
 				<section class="tsr-records-event">
 					<h2 class="tsr-records-event__title">
