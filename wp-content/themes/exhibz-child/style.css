@@ -8727,9 +8727,23 @@ h1, h2, h3, h4, h5, h6 {
 
 	.tsr-results--race .tsr-col-bib,
 	.tsr-results--race .tsr-col-gap,
-	.tsr-results--race .tsr-col-pace,
-	.tsr-results--race [class*="tsr-col-split"] {
+	.tsr-results--race .tsr-col-pace {
 		display: none;
+	}
+
+	/* laps stay visible on a phone: a small line under the name, "LAP1 0:21:05" */
+	.tsr-results--race td[class*="tsr-col-split"] {
+		grid-column: 2 / -1;
+		margin-top: 0.15rem;
+		font-size: 0.78rem;
+		color:     var(--tsr-muted);
+		text-align: left;
+	}
+
+	.tsr-results--race td[class*="tsr-col-split"]::before {
+		content:      attr(data-label) " ";
+		font-weight:  600;
+		margin-right: 0.25rem;
 	}
 
 	.tsr-gap-m {

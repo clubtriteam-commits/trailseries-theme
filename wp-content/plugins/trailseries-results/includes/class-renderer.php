@@ -41,12 +41,18 @@ final class TSR_Renderer {
 		}
 		$html .= '</tr></thead>';
 
+		$lap_labels = array();
+		foreach ( array_values( $set->split_labels() ) as $i => $l ) {
+			$lap_labels[ 'split-' . ( $i + 1 ) ] = $l;
+		}
 		$html .= '<tbody>';
 		foreach ( $set->rows() as $row ) {
 			$podium = TSR_Status::Finished === $row->status && null !== $row->place && $row->place <= 3;
 			$html  .= '<tr class="tsr-status-' . esc_attr( strtolower( $row->status->value ) ) . ( $podium ? ' is-podium' : '' ) . '">';
 			foreach ( self::cells( $row, $best, $km ) as $class => $cell ) {
-				$html .= '<td class="tsr-col-' . esc_attr( $class ) . '">' . $cell . '</td>';
+				// A lap column keeps its name next to the value, so a phone (no header row) can show it.
+				$label = isset( $lap_labels[ $class ] ) ? ' data-label="' . esc_attr( $lap_labels[ $class ] ) . '"' : '';
+				$html .= '<td class="tsr-col-' . esc_attr( $class ) . '"' . $label . '>' . $cell . '</td>';
 			}
 			$html .= '</tr>';
 		}
