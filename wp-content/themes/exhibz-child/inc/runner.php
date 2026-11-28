@@ -979,7 +979,7 @@ function tsr_runner_profile_print( string $name, array $rows, array $mates = arr
 					<div class="tsr-rp-sn__tile"><small>Точки</small><b><?php echo (int) $standing['points']; ?></b><span><a href="<?php echo esc_url( $rank_url ); ?>">годишен ранкинг</a></span></div>
 				<?php else : ?>
 					<div class="tsr-rp-sn__tile"><small>Последен старт</small><b><?php echo (int) $last['year']; ?></b><span><?php echo esc_html( $last['event'] ); ?></span></div>
-					<div class="tsr-rp-sn__tile"><small>Точки</small><b>0</b><span><a href="<?php echo esc_url( $rank_url ); ?>">годишен ранкинг</a></span></div>
+					<div class="tsr-rp-sn__tile"><small>Точки</small><b><?php echo array() === $cur ? '0' : '-'; // a start this season but the ranking cache is cold: do not claim 0 points. ?></b><span><a href="<?php echo esc_url( $rank_url ); ?>">годишен ранкинг</a></span></div>
 				<?php endif; ?>
 			</div>
 
