@@ -5542,14 +5542,22 @@ h1, h2, h3, h4, h5, h6 {
 	}
 }
 
-/* Trail Series panel: row 1 = Правила, Годишен ранкинг, Бегаческа статистика,
-   Трасета (4 wide); row 2 = the rest (5). Owner, 2026-11-14. */
+/* Trail Series panel: row 1 = Правила, Годишен ранкинг, Бегаческа статистика
+   (3 wide); row 2 = Календар, Резултати, Рекорди, Партньори (4). Трасета and
+   Новини are only in the top bar (owner 2026-11-28). */
 .tsr-mega__main--row1 {
-	grid-template-columns: repeat(4, minmax(0, 1fr));
+	grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .tsr-mega__main--row2 {
+	grid-template-columns: repeat(4, minmax(0, 1fr));
 	margin-top: 0.65rem;
+}
+
+@media (max-width: 768px) {
+	.tsr-mega__main--row2 {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
 }
 
 @media (max-width: 768px) {
