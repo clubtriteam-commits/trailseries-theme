@@ -956,76 +956,104 @@ function tsr_runner_profile_print( string $name, array $rows, array $mates = arr
 		<?php // ── Season ─────────────────────────────────────────────────── ?>
 		<section class="tsr-rp-card" aria-labelledby="tsr-rp-season">
 			<h2 id="tsr-rp-season"><?php echo esc_html( tsr_season_label( $season ) ); ?></h2>
-			<p class="tsr-rp-card__sub">Къде си в момента и какво остава</p>
+			<p class="tsr-rp-card__sub">Къде си в момента и какво остава.</p>
 			<?php
+			// Owner 2026-11-28 (mockup approved): tiles, the next race as a block with the runner's history there,
+			// and the season's races as a list (run / missed / upcoming) instead of struck-through chips.
 			$done = array();
 			foreach ( $cur as $r ) {
-				if ( $r['fin'] ) {
-					$done[ $r['event'] ] = true;
+				if ( ! isset( $done[ $r['event'] ] ) || ( $r['fin'] && ! $done[ $r['event'] ]['fin'] ) ) {
+					$done[ $r['event'] ] = $r;
 				}
 			}
-			$total    = max( count( $cal ), count( $done ) );
-			$held     = count( array_filter( $cal, static fn( int $ts ): bool => $ts <= $now ) );
+			$ran      = count( array_filter( $done, static fn( array $r ): bool => (bool) $r['fin'] ) );
+			$total    = max( count( $cal ), $ran );
+			$left     = count( array_filter( $cal, static fn( int $ts ): bool => $ts > $now ) );
 			$standing = array() !== $cur ? tsr_runner_standing( $name, $season ) : null;
-			$circ     = 2 * M_PI * 40;
+			$rank_url = home_url( '/klasiraniya/' );
 			?>
-			<div class="tsr-rp-season">
-				<div class="tsr-rp-ring">
-					<svg width="92" height="92" viewBox="0 0 92 92" aria-hidden="true"><circle cx="46" cy="46" r="40" fill="none" stroke="#e2e6ea" stroke-width="9"/><circle cx="46" cy="46" r="40" fill="none" stroke="#0088bb" stroke-width="9" stroke-linecap="round" stroke-dasharray="<?php echo esc_attr( round( $total > 0 ? $circ * count( $done ) / $total : 0, 1 ) . ' ' . round( $circ, 1 ) ); ?>"/></svg>
-					<div class="tsr-rp-ring__t"><?php echo esc_html( count( $done ) . '/' . $total ); ?><small>състезания</small></div>
-				</div>
-				<ul class="tsr-rp-facts">
-					<?php if ( array() === $cur ) : ?>
-						<li>Още няма старт този сезон.</li>
-						<li>Последен старт: <?php echo esc_html( $last['event'] . ' ' . $last['year'] ); ?>.</li>
-					<?php else : ?>
-						<?php if ( null !== $standing ) : ?>
-							<li><b><?php echo esc_html( tsr_runner_count( $standing['points'], 'точка', 'точки' ) ); ?></b> · място <?php echo (int) $standing['rank']; ?> от <?php echo (int) $standing['of']; ?> в <a href="<?php echo esc_url( home_url( '/klasiraniya/' ) ); ?>">годишния ранкинг</a></li>
-						<?php else : ?>
-							<li><a href="<?php echo esc_url( home_url( '/klasiraniya/' ) ); ?>">Виж годишния ранкинг</a></li>
-						<?php endif; ?>
-						<?php if ( $held > 0 ) : ?>
-							<li><?php echo esc_html( count( $done ) . ' от ' . $held . ' проведени състезания' ); ?></li>
-						<?php endif; ?>
-					<?php endif; ?>
-				</ul>
+			<div class="tsr-rp-sn__tiles">
+				<div class="tsr-rp-sn__tile"><small>Стартове</small><b><?php echo esc_html( $ran . ' от ' . $total ); ?></b><span><?php echo esc_html( $left > 0 ? ( 1 === $left ? 'остава 1 състезание' : 'остават ' . $left . ' състезания' ) : 'сезонът приключи' ); ?></span></div>
+				<?php if ( null !== $standing ) : ?>
+					<div class="tsr-rp-sn__tile"><small>Място в ранкинга</small><b><?php echo (int) $standing['rank']; ?></b><span><?php echo esc_html( 'от ' . $standing['of'] ); ?></span></div>
+					<div class="tsr-rp-sn__tile"><small>Точки</small><b><?php echo (int) $standing['points']; ?></b><span><a href="<?php echo esc_url( $rank_url ); ?>">годишен ранкинг</a></span></div>
+				<?php else : ?>
+					<div class="tsr-rp-sn__tile"><small>Последен старт</small><b><?php echo (int) $last['year']; ?></b><span><?php echo esc_html( $last['event'] ); ?></span></div>
+					<div class="tsr-rp-sn__tile"><small>Точки</small><b>0</b><span><a href="<?php echo esc_url( $rank_url ); ?>">годишен ранкинг</a></span></div>
+				<?php endif; ?>
 			</div>
 
-			<?php if ( array() !== $cal ) : ?>
-				<ul class="tsr-rp-races" aria-label="Състезания от сезона">
-					<?php foreach ( $cal as $ev => $ts ) : ?>
-						<?php if ( isset( $done[ $ev ] ) ) : ?>
-							<li class="is-done">✓ <?php echo esc_html( $ev ); ?></li>
-						<?php elseif ( $ts > $now ) : ?>
-							<li class="is-next"><?php echo esc_html( $ev . ' · ' . gmdate( 'j', $ts ) . ' ' . tsr_bg_month_short( (int) gmdate( 'n', $ts ) ) ); ?></li>
+			<?php if ( null !== $next ) : ?>
+				<?php
+				$there = array_reverse( array_values( array_filter( $rows, static fn( array $r ): bool => $r['event'] === $next['event'] ) ) );
+				$ok    = array_values( array_filter( $there, static fn( array $r ): bool => $r['fin'] && null !== $r['sec'] && ! $r['odd'] ) );
+				usort( $ok, static fn( array $a, array $b ): int => $a['sec'] <=> $b['sec'] );
+				$days  = (int) ceil( ( $next['ts'] - $now ) / DAY_IN_SECONDS );
+				?>
+				<div class="tsr-rp-sn__next">
+					<div class="tsr-rp-sn__k">Следващо състезание</div>
+					<div class="tsr-rp-sn__h">
+						<div class="tsr-rp-sn__n"><?php echo esc_html( $next['event'] ); ?></div>
+						<div class="tsr-rp-sn__d"><?php echo esc_html( gmdate( 'j', $next['ts'] ) . ' ' . tsr_bg_month( (int) gmdate( 'n', $next['ts'] ) ) ); ?> · <?php echo $days <= 0 ? '<b>днес</b>' : ( 1 === $days ? '<b>утре</b>' : 'след <b>' . (int) $days . ' дни</b>' ); ?></div>
+					</div>
+					<div class="tsr-rp-sn__past">
+						<?php if ( array() === $there ) : ?>
+							Още не си го бягал.
 						<?php else : ?>
-							<li class="is-missed"><?php echo esc_html( $ev ); ?></li>
+							Бягал си го <b><?php echo esc_html( tsr_runner_count( count( $there ), 'път', 'пъти' ) ); ?></b>.
+							<?php if ( array() !== $ok ) : ?>
+								Най-добро време: <b><?php echo esc_html( tsr_runner_hms( $ok[0]['sec'] ) ); ?></b><?php echo esc_html( $ok[0]['km'] > 0 ? ' на ' . tsr_runner_km( $ok[0]['km'] ) : '' ); ?>.
+							<?php endif; ?>
+							<ul>
+								<?php foreach ( array_slice( $there, 0, 4 ) as $r ) : ?>
+									<li>
+										<span><?php echo esc_html( $r['year'] . ( $r['km'] > 0 ? ' · ' . tsr_runner_km( $r['km'] ) : '' ) . ( ( $r['fin'] && null !== $r['place'] ) ? ' · място ' . $r['place'] . ' от ' . $r['n'] : '' ) ); ?></span>
+										<span><?php echo esc_html( null !== $r['sec'] ? tsr_runner_hms( $r['sec'] ) : $r['status'] ); ?></span>
+									</li>
+								<?php endforeach; ?>
+							</ul>
+						<?php endif; ?>
+					</div>
+				</div>
+			<?php endif; ?>
+
+			<?php if ( array() !== $cal ) : ?>
+				<ul class="tsr-rp-sn__races" aria-label="Състезания от сезона">
+					<?php $ri = 0; ?>
+					<?php foreach ( $cal as $ev => $ts ) : ?>
+						<?php
+						++$ri;
+						$r       = $done[ $ev ] ?? null;
+						$is_next = null !== $next && $next['event'] === $ev && null === $r;
+						$medal   = ( null !== $r && $r['fin'] && null !== $r['place'] && $r['place'] >= 1 && $r['place'] <= 3 ) ? array( 1 => 'is-g', 2 => 'is-s', 3 => 'is-b' )[ (int) $r['place'] ] : '';
+						?>
+						<?php if ( null !== $r ) : ?>
+							<li class="tsr-rp-sn__race">
+								<span class="tsr-rp-sn__i <?php echo esc_attr( '' !== $medal ? $medal : ( $r['fin'] ? 'is-done' : '' ) ); ?>" aria-hidden="true"><?php echo '' !== $medal ? (int) $r['place'] : ( $r['fin'] ? '✓' : '–' ); ?></span>
+								<span class="tsr-rp-sn__rn"><a href="<?php echo esc_url( $r['url'] ); ?>"><?php echo esc_html( $ev ); ?></a><?php if ( $r['pr'] ) : ?> <span class="tsr-rp-tag tsr-rp-tag--ok">личен рекорд</span><?php endif; ?></span>
+								<span class="tsr-rp-sn__rt"><?php echo esc_html( null !== $r['sec'] ? tsr_runner_hms( $r['sec'] ) : $r['status'] ); ?></span>
+								<span class="tsr-rp-sn__rm"><?php echo esc_html( ( $r['km'] > 0 ? tsr_runner_km( $r['km'] ) : '' ) . ( ( $r['fin'] && null !== $r['place'] ) ? ( $r['km'] > 0 ? ' · ' : '' ) . 'място ' . $r['place'] . ' от ' . $r['n'] : '' ) ); ?></span>
+								<span class="tsr-rp-sn__rp"><?php echo $r['fin'] ? ( null !== $r['pct'] ? 'пред ' . (int) $r['pct'] . '%' : '' ) : 'без финиш'; ?></span>
+							</li>
+						<?php elseif ( $ts > $now ) : ?>
+							<li class="tsr-rp-sn__race<?php echo $is_next ? ' is-next' : ' is-future'; ?>">
+								<span class="tsr-rp-sn__i" aria-hidden="true"><?php echo (int) $ri; ?></span>
+								<span class="tsr-rp-sn__rn"><?php echo esc_html( $ev ); ?></span>
+								<span class="tsr-rp-sn__rt"></span>
+								<span class="tsr-rp-sn__rm"><?php echo esc_html( gmdate( 'j', $ts ) . ' ' . tsr_bg_month( (int) gmdate( 'n', $ts ) ) ); ?></span>
+								<span class="tsr-rp-sn__rp">предстои</span>
+							</li>
+						<?php else : ?>
+							<li class="tsr-rp-sn__race is-miss">
+								<span class="tsr-rp-sn__i" aria-hidden="true"><?php echo (int) $ri; ?></span>
+								<span class="tsr-rp-sn__rn"><?php echo esc_html( $ev ); ?></span>
+								<span class="tsr-rp-sn__rt"></span>
+								<span class="tsr-rp-sn__rm">минало</span>
+								<span class="tsr-rp-sn__rp">без участие</span>
+							</li>
 						<?php endif; ?>
 					<?php endforeach; ?>
 				</ul>
-			<?php endif; ?>
-
-			<?php if ( null !== $next ) : ?>
-				<div class="tsr-rp-next">
-					<b>Следва: <?php echo esc_html( $next['event'] . ', ' . gmdate( 'j', $next['ts'] ) . ' ' . tsr_bg_month( (int) gmdate( 'n', $next['ts'] ) ) ); ?>.</b>
-					<?php
-					$there = array_values( array_filter( $rows, static fn( array $r ): bool => $r['event'] === $next['event'] ) );
-					if ( array() === $there ) {
-						echo 'Още не си го бягал - добра възможност за нова значка.';
-					} else {
-						$ok = array_values( array_filter( $there, static fn( array $r ): bool => $r['fin'] && null !== $r['sec'] && ! $r['odd'] ) );
-						usort( $ok, static fn( array $a, array $b ): int => $a['sec'] <=> $b['sec'] );
-						$lt = $there[ count( $there ) - 1 ];
-						echo esc_html( 'Бягал си го ' . tsr_runner_count( count( $there ), 'път', 'пъти' ) . '.' );
-						if ( array() !== $ok ) {
-							echo ' Най-добро време: <b>' . esc_html( tsr_runner_hms( $ok[0]['sec'] ) ) . '</b>' . esc_html( ( $ok[0]['km'] > 0 ? ' на ' . tsr_runner_km( $ok[0]['km'] ) : '' ) . ' (' . $ok[0]['year'] . ').' );
-						}
-						if ( $lt['fin'] && null !== $lt['place'] ) {
-							echo esc_html( ' Последно участие (' . $lt['year'] . '): място ' . $lt['place'] . ' от ' . $lt['n'] . '.' );
-						}
-					}
-					?>
-				</div>
 			<?php endif; ?>
 
 			<?php if ( array() !== $cur && array() !== $prev ) : ?>
