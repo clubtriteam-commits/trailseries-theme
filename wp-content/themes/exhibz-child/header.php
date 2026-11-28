@@ -44,8 +44,8 @@
 			// latest results. The rest of the bar stays the admin menu
 			// (Appearance → Menus).
 			// Two rows (owner, 2026-11-14): first row = the series itself,
-			// second row = everything else. Трасета and Новини are left out
-			// (owner 2026-11-28): they are already in the top bar.
+			// second row = everything else. Трасета, Новини and Календар are
+			// left out (owner 2026-11-28): they are already in the top bar.
 			$tsr_mega_rows = array(
 				array(
 					'Правила'              => '/pravila/',
@@ -53,7 +53,6 @@
 					'Бегаческа статистика' => '/runner/',
 				),
 				array(
-					'Календар'             => '/calendar/',
 					'Резултати'            => '/rezultati/',
 					'Рекорди'              => '/rekordi/',
 					'Партньори'            => '/partniori/',
