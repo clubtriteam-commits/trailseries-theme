@@ -1272,9 +1272,13 @@ function tsr_runner_profile_print( string $name, array $rows, array $mates = arr
 		uasort( $courses, static fn( array $a, array $b ): int => array( count( $b ), $b[ count( $b ) - 1 ]['year'] ) <=> array( count( $a ), $a[ count( $a ) - 1 ]['year'] ) );
 		?>
 		<?php if ( array() !== $courses ) : ?>
+			<?php
+			// Owner 2026-11-28 (mockup approved): one row per attempt (year, bar, time) instead of a sparkline.
+			$tsr_diff = static fn( int $d ): string => $d >= 3600 ? sprintf( '%d:%02d:%02d', intdiv( $d, 3600 ), intdiv( $d % 3600, 60 ), $d % 60 ) : sprintf( '%d:%02d', intdiv( $d, 60 ), $d % 60 );
+			?>
 			<section class="tsr-rp-card" aria-labelledby="tsr-rp-prs">
 				<h2 id="tsr-rp-prs">Лични рекорди</h2>
-				<p class="tsr-rp-card__sub">Трасета, бягани поне два пъти (същото състезание и дистанция).</p>
+				<p class="tsr-rp-card__sub">Трасета, които си бягал поне два пъти. По-къса лента означава по-бързо време.</p>
 				<ul class="tsr-rp-prs">
 					<?php foreach ( array_slice( $courses, 0, 6 ) as $runs ) : ?>
 						<?php
@@ -1284,33 +1288,42 @@ function tsr_runner_profile_print( string $name, array $rows, array $mates = arr
 								$pr = $r;
 							}
 						}
-						$la   = $runs[ count( $runs ) - 1 ];
-						$secs = array_column( $runs, 'sec' );
-						$mn   = min( $secs );
-						$mx   = max( $secs );
-						$pts  = array();
-						foreach ( $runs as $i => $r ) {
-							$pts[] = array( round( 6 + 288 * $i / ( count( $runs ) - 1 ), 1 ), round( 6 + 22 * ( $mx === $mn ? 0.5 : ( $r['sec'] - $mn ) / ( $mx - $mn ) ), 1 ), $r === $pr );
+						$la = $runs[ count( $runs ) - 1 ];
+						$mx = max( array_column( $runs, 'sec' ) );
+						// Best of the other attempts: what the record is compared with when the last start set it.
+						$other = null;
+						foreach ( $runs as $r ) {
+							if ( $r !== $pr && ( null === $other || $r['sec'] < $other['sec'] ) ) {
+								$other = $r;
+							}
 						}
-						$d = $la['sec'] - $pr['sec'];
 						?>
-						<li class="tsr-rp-pr">
-							<div class="tsr-rp-pr__c"><?php echo esc_html( $pr['event'] . ' · ' . tsr_runner_km( $pr['km'] ) ); ?></div>
-							<div class="tsr-rp-pr__t"><?php echo esc_html( tsr_runner_hms( $pr['sec'] ) ); ?></div>
-							<div class="tsr-rp-pr__m"><?php echo esc_html( 'рекорд от ' . $pr['year'] . ' · ' . count( $runs ) . ' участия (' . $runs[0]['year'] . '–' . $la['year'] . ')' ); ?></div>
-							<div class="tsr-rp-pr__l">
-								<?php if ( $la === $pr ) : ?>
-									<span class="tsr-rp-tag tsr-rp-tag--ok">рекорд при последното участие</span>
-								<?php else : ?>
-									<?php echo esc_html( 'последно (' . $la['year'] . '): ' ); ?><b>+<?php echo esc_html( sprintf( '%d:%02d', intdiv( $d, 60 ), $d % 60 ) ); ?></b>
-								<?php endif; ?>
+						<li class="tsr-rp-pr2">
+							<div class="tsr-rp-pr2__h">
+								<div class="tsr-rp-pr2__c"><?php echo esc_html( $pr['event'] ); ?> <span>· <?php echo esc_html( tsr_runner_km( $pr['km'] ) ); ?></span></div>
+								<div class="tsr-rp-pr2__best"><?php echo esc_html( tsr_runner_hms( $pr['sec'] ) ); ?><small>рекорд · <?php echo (int) $pr['year']; ?></small></div>
 							</div>
-							<svg class="tsr-rp-spark" viewBox="0 0 300 34" width="100%" height="34" preserveAspectRatio="none" aria-hidden="true">
-								<path d="<?php echo esc_attr( implode( '', array_map( static fn( array $p, int $i ): string => ( $i ? 'L' : 'M' ) . $p[0] . ' ' . $p[1], $pts, array_keys( $pts ) ) ) ); ?>" fill="none" stroke="#c5ccd6" stroke-width="2" vector-effect="non-scaling-stroke"/>
-								<?php foreach ( $pts as $p ) : ?>
-									<circle cx="<?php echo esc_attr( (string) $p[0] ); ?>" cy="<?php echo esc_attr( (string) $p[1] ); ?>" r="3.5" fill="<?php echo $p[2] ? '#16a34a' : '#0a1628'; ?>"/>
-								<?php endforeach; ?>
-							</svg>
+							<?php foreach ( $runs as $r ) : ?>
+								<div class="tsr-rp-try<?php echo $r === $pr ? ' is-pr' : ''; ?>">
+									<span class="tsr-rp-try__y"><?php echo (int) $r['year']; ?></span>
+									<span class="tsr-rp-try__b" aria-hidden="true"><i style="width:<?php echo esc_attr( (string) round( 100 * $r['sec'] / $mx, 1 ) ); ?>%"></i></span>
+									<span class="tsr-rp-try__t"><?php echo esc_html( tsr_runner_hms( $r['sec'] ) ); ?></span>
+									<?php if ( $r === $pr ) : ?>
+										<span class="tsr-rp-tag tsr-rp-tag--ok">рекорд</span>
+									<?php else : ?>
+										<span class="tsr-rp-tag tsr-rp-tag--diff">+<?php echo esc_html( $tsr_diff( $r['sec'] - $pr['sec'] ) ); ?></span>
+									<?php endif; ?>
+								</div>
+							<?php endforeach; ?>
+							<p class="tsr-rp-pr2__say">
+								<?php if ( $la === $pr && null !== $other && $other['sec'] > $pr['sec'] ) : ?>
+									Последното участие е и най-бързото: <b>с <?php echo esc_html( $tsr_diff( $other['sec'] - $pr['sec'] ) ); ?> по-бързо</b> от <?php echo (int) $other['year']; ?>.
+								<?php elseif ( $la['sec'] === $pr['sec'] ) : ?>
+									Последното участие (<?php echo (int) $la['year']; ?>) е <b>със същото време</b> като рекорда.
+								<?php else : ?>
+									Последно участие (<?php echo (int) $la['year']; ?>): <b><?php echo esc_html( $tsr_diff( $la['sec'] - $pr['sec'] ) ); ?> по-бавно</b> от рекорда.
+								<?php endif; ?>
+							</p>
 						</li>
 					<?php endforeach; ?>
 				</ul>
@@ -1320,48 +1333,66 @@ function tsr_runner_profile_print( string $name, array $rows, array $mates = arr
 		<?php // ── History ────────────────────────────────────────────────── ?>
 		<section class="tsr-rp-card<?php echo array() === $courses ? ' tsr-rp-span' : ''; ?>" aria-labelledby="tsr-rp-hist">
 			<h2 id="tsr-rp-hist">История на стартовете</h2>
-			<p class="tsr-rp-card__sub">Лентата показва каква част от финиширалите са изпреварени.</p>
+			<p class="tsr-rp-card__sub">Всеки старт: място, време и колко от финиширалите си изпреварил.</p>
+			<?php
+			$tsr_medal = static fn( array $r ): string => ( $r['fin'] && null !== $r['place'] && $r['place'] >= 1 && $r['place'] <= 3 ) ? array( 1 => 'is-g', 2 => 'is-s', 3 => 'is-b' )[ (int) $r['place'] ] : '';
+			?>
 			<?php foreach ( array_reverse( $years ) as $yi => $year ) : ?>
 				<?php
 				$list = array_reverse( array_values( array_filter( $rows, static fn( array $r ): bool => $r['year'] === $year ) ) );
-				$ap   = tsr_runner_avg( array_filter( $list, static fn( $r ) => ! $r['odd'] ), 'pct' );
 				$ykm  = array_sum( array_map( 'tsr_runner_row_km', array_filter( $list, static fn( $r ) => $r['fin'] ) ) );
 				?>
-				<details class="tsr-rp-year"<?php echo 0 === $yi ? ' open' : ''; ?>>
+				<details class="tsr-rp-year tsr-rp-year--v2"<?php echo 0 === $yi ? ' open' : ''; ?>>
 					<summary>
-						<?php echo $year > 0 ? (int) $year : 'Без година'; ?>
-						<span><?php echo esc_html( tsr_runner_count( count( $list ), 'старт', 'старта' ) . ' · ' . round( $ykm ) . ' км' . ( null !== $ap ? ' · среден процентил ' . round( $ap ) . '%' : '' ) ); ?></span>
+						<b class="tsr-rp-year__y"><?php echo $year > 0 ? (int) $year : 'Без година'; ?></b>
+						<span class="tsr-rp-year__m"><?php echo esc_html( tsr_runner_count( count( $list ), 'старт', 'старта' ) . ' · ' . round( $ykm ) . ' км' ); ?></span>
+						<em class="tsr-rp-year__w" aria-hidden="true">
+							<?php foreach ( array_reverse( $list ) as $r ) : ?>
+								<i class="<?php echo esc_attr( $tsr_medal( $r ) ); ?>"><?php echo ( $r['fin'] && null !== $r['place'] ) ? (int) $r['place'] : '–'; ?></i>
+							<?php endforeach; ?>
+						</em>
 					</summary>
 					<?php foreach ( $list as $r ) : ?>
-						<div class="tsr-rp-run">
-							<div class="tsr-rp-run__e">
+						<?php $placed = $r['fin'] && null !== $r['place']; ?>
+						<div class="tsr-rp-run2<?php echo null === $r['sec'] ? ' is-out' : ''; ?>">
+							<div class="tsr-rp-run2__p">
+								<b class="<?php echo esc_attr( $tsr_medal( $r ) ); ?>"><?php echo $placed ? (int) $r['place'] : '–'; ?></b>
+								<?php if ( $r['n'] > 0 ) : ?><small><?php echo esc_html( 'от ' . $r['n'] ); ?></small><?php endif; ?>
+							</div>
+							<div class="tsr-rp-run2__e">
 								<a href="<?php echo esc_url( $r['url'] ); ?>"><?php echo esc_html( $r['event'] ); ?></a>
 								<?php if ( $r['pr'] ) : ?><span class="tsr-rp-tag tsr-rp-tag--ok">личен рекорд</span><?php endif; ?>
 								<?php if ( $r['odd'] ) : ?><span class="tsr-rp-tag tsr-rp-tag--warn" title="Времето не отговаря на дистанцията в протокола">скъсено трасе?</span><?php endif; ?>
 							</div>
-							<div class="tsr-rp-run__t"><?php echo esc_html( null !== $r['sec'] ? tsr_runner_hms( $r['sec'] ) : $r['status'] ); ?></div>
-							<div class="tsr-rp-run__k"><?php echo esc_html( ( $r['km'] > 0 ? tsr_runner_km( $r['km'] ) : 'дистанция -' ) . ( null !== $r['up'] ? ' · ' . $r['up'] . ' м D+' : '' ) ); ?></div>
-							<div class="tsr-rp-run__p"><?php echo esc_html( ( $r['fin'] && null !== $r['place'] ) ? 'място ' . $r['place'] . ' от ' . $r['n'] : '' ); ?></div>
+							<div class="tsr-rp-run2__t"><?php echo esc_html( null !== $r['sec'] ? tsr_runner_hms( $r['sec'] ) : $r['status'] ); ?></div>
+							<div class="tsr-rp-run2__k"><?php echo esc_html( ( $r['km'] > 0 ? tsr_runner_km( $r['km'] ) : 'дистанция -' ) . ( null !== $r['up'] ? ' · ' . $r['up'] . ' м изкачване' : '' ) ); ?></div>
+							<div class="tsr-rp-run2__pc">
+								<?php if ( null !== $r['pct'] ) : ?>
+									пред <b><?php echo (int) $r['pct']; ?>%</b> от финиширалите
+								<?php elseif ( ! $r['fin'] ) : ?>
+									без финиш
+								<?php endif; ?>
+							</div>
 							<?php if ( null !== $r['pct'] ) : ?>
-								<div class="tsr-rp-bar" role="img" aria-label="<?php echo esc_attr( 'Пред ' . $r['pct'] . '% от финиширалите' ); ?>"><i style="width:<?php echo (int) max( 2, $r['pct'] ); ?>%"></i></div>
+								<div class="tsr-rp-bar" aria-hidden="true"><i style="width:<?php echo (int) max( 2, $r['pct'] ); ?>%"></i></div>
 							<?php endif; ?>
 							<?php
 							// Owner 2026-11-27: compare with the finisher just ahead / just behind.
 							$nb = array();
-							foreach ( array( 'prev' => 'Пред теб', 'next' => 'След теб' ) as $side => $label ) {
+							foreach ( array( 'prev' => 'пред теб', 'next' => 'след теб' ) as $side => $label ) {
 								$o = $r[ $side ];
 								if ( is_array( $o ) && $o[0] !== $name ) {
 									$gap  = ( null !== $r['sec'] && null !== $o[1] && $o[1] > 0 ) ? tsr_runner_gap( $o[1] - $r['sec'] ) : '';
 									$nb[] = sprintf(
-										'<a class="tsr-cmp-chip" href="%s" rel="nofollow">⇄ %s: <span>%s</span></a>',
+										'<a href="%s" rel="nofollow">%s</a> (%s)',
 										esc_url( add_query_arg( array( 'runner' => rawurlencode( $name ), 'vs' => rawurlencode( $o[0] ) ), $page ) ),
-										esc_html( $label ),
-										esc_html( $o[0] . ( '' !== $gap ? ', ' . $gap : '' ) )
+										esc_html( $o[0] ),
+										esc_html( $label . ( '' !== $gap ? ', ' . $gap : '' ) )
 									);
 								}
 							}
 							if ( array() !== $nb ) {
-								echo '<div class="tsr-rp-run__vs">' . implode( '', $nb ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped above.
+								echo '<div class="tsr-rp-run2__vs">Сравни се с: ' . implode( ' · ', $nb ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped above.
 							}
 							?>
 						</div>
