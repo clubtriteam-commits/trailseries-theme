@@ -38,6 +38,21 @@ computed by `TSR_Renderer` from the stored times; nothing new is stored.
 Places 1–3 get a podium mark. `tsr_results_summary()` gives the theme the
 finishers count and winner for section headings.
 
+### Rule 2026-11-28: the gap reads from place 1 (owner)
+
+- "Изоставане" is measured from the finisher in **place 1** with a usable time
+  (`TSR_Renderer::winner_seconds()`), never from the fastest time in the
+  table. A faster time further down (a runner in the wrong distance table, a
+  typo) shows "-" instead of a negative gap. Section headings name the same
+  winner (`tsr_results_summary()`).
+- `TSR_Result_Checks::check()` flags what does not fit: a time faster than
+  the winner, times going backwards by more than 5 s, a finisher with
+  0:00:00, a pace outside 2:45–20:00 min/km. It never changes data.
+- New results: the admin upload preview lists these as "Проверка: …"
+  warnings before publishing; publishing is not blocked.
+- Old results: `wp tsr check-results [--report=file]` audits every table
+  (first run 2026-11-28: 956 tables, 140 with findings).
+
 ## Consequences
 
 - Age is kept for the planned age-group feature (own column or filter, to be
