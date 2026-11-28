@@ -1245,6 +1245,18 @@ function tsr_runner_profile_print( string $name, array $rows, array $mates = arr
 				</div>
 			<?php endif; ?>
 
+			<?php
+			// Owner 2026-11-28: how many starts ended as DNF and as DSQ, shown next to the achievements.
+			$tsr_out = array_count_values( array_column( $rows, 'status' ) );
+			?>
+			<div class="tsr-ach__out">
+				<h3>Без класиране</h3>
+				<ul>
+					<li><b><?php echo (int) ( $tsr_out['DNF'] ?? 0 ); ?></b><div><strong>DNF</strong><span>пъти без финиш</span></div></li>
+					<li><b><?php echo (int) ( $tsr_out['DSQ'] ?? 0 ); ?></b><div><strong>DSQ</strong><span>пъти дисквалифициран</span></div></li>
+				</ul>
+			</div>
+
 			<?php if ( array() !== $locked ) : ?>
 				<div class="tsr-ach__locked">
 					<h3>Предстоят</h3>

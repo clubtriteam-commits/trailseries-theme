@@ -9361,3 +9361,56 @@ h1, h2, h3, h4, h5, h6 {
 		text-align:  left;
 	}
 }
+
+/* achievements: DNF / DSQ counts (owner 2026-11-28) */
+.tsr-ach__out {
+	margin-top:  1.1rem;
+	padding-top: 1rem;
+	border-top:  1px solid var(--tsr-border);
+}
+
+.tsr-ach__out h3 {
+	margin:         0 0 0.6rem;
+	font-size:      0.72rem;
+	font-weight:    700;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color:          var(--tsr-muted);
+}
+
+.tsr-ach__out ul {
+	display:    flex;
+	flex-wrap:  wrap;
+	gap:        0.6rem;
+	margin:     0;
+	padding:    0;
+	list-style: none;
+}
+
+.tsr-ach__out li {
+	display:       flex;
+	align-items:   center;
+	gap:           0.7rem;
+	min-width:     11rem;
+	padding:       0.6rem 0.9rem;
+	border-radius: 14px;
+	background:    var(--tsr-bg);
+}
+
+.tsr-ach__out li > b {
+	font-family:          "Ubuntu", sans-serif;
+	font-size:            1.5rem;
+	line-height:          1;
+	color:                var(--tsr-navy);
+	font-variant-numeric: tabular-nums;
+}
+
+.tsr-ach__out strong {
+	display:   block;
+	font-size: 0.9rem;
+}
+
+.tsr-ach__out span {
+	font-size: 0.78rem;
+	color:     var(--tsr-muted);
+}
