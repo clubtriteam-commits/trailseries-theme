@@ -230,7 +230,7 @@ function tsr_render_standings_panel( array $rows, string $key, string $heading, 
 
 			<p class="tsr-standings-note tsr-standings-note--top10">
 				<span class="tsr-top10-mark" aria-hidden="true"></span>
-				Първите десет в класирането бягат с почетен оранжев номер през следващия сезон.
+				Първите десет мъже и първите десет жени в класирането бягат с почетен оранжев номер през следващия сезон.
 			</p>
 			<?php if ( $tsr_official_full ) : ?>
 				<p class="tsr-standings-note">
