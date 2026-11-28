@@ -10,43 +10,62 @@ rules, not conventions.
 
 ## Deploy (SSH, no working auto-deploy)
 
-There is currently **no automatic deploy on `git push`**. cPanel's own Git auto-deploy (`uapi
-Git ...`) is broken on this host — `Cpanel::API::Git` fails to load (missing Perl module) — and
-there's no `.cpanel.yml` to fall back on. Until that's fixed, deploying is a manual two-step SSH
-job every time:
+The new site went live on **2026-11-28**. There is still **no automatic deploy on `git push`**
+(cPanel's `Cpanel::API::Git` fails to load here, no `.cpanel.yml`), so deploying is a manual job:
 
 ```
 ssh -i ~/.ssh/id_ed25519_argon -p 1022 trailser@argon.superhosting.bg
 ```
 
-Two *different* directories are involved on the server — don't conflate them:
+Directories on the server (all in one cPanel account; `trailseries.bg` is the main domain, so its
+docroot is always `~/public_html`, which also holds the folders of other sites - never touch those):
 
-- `/home/trailser/repositories/trailseries-theme` — the cPanel-managed git clone. `origin` is
-  the GitHub repo, tracks `main`. Safe to `git pull origin main` here any time.
-- `/home/trailser/stg.trailseries.bg` — the actual live docroot served at stg.trailseries.bg.
-  Not a git checkout (a stray `.git` here was publicly served and was deleted on 2026-11-12)
-  and not kept in sync with the clone automatically. Never run `git init`/`git clone` in it.
-- `/home/trailser/tsr-data/` — private data, mode 700, **outside** the docroot. Holds
-  `migration/` (the one-off scripts and `migration/data/` with the canonical results JSON —
-  names and ages of real people). See "Results data lives outside the docroot" below.
+| What | Path | Database |
+|---|---|---|
+| **Live** trailseries.bg (new site) | `~/public_html` | `trailser_live` (prefix `to7_`) |
+| **Staging** stg.trailseries.bg | `~/stg.trailseries.bg` | `trailser_BGB` (prefix `to7_`) |
+| **Old site** old.trailseries.bg (WP 5.9, password, noindex, cron off) | `~/old.trailseries.bg` | `trailser_old` (prefix `wp_`) |
+| git clone (origin = GitHub, `main`) | `~/repositories/trailseries-theme` | |
+| private data, mode 700, outside every docroot | `~/tsr-data/` | |
+| archives, dumps, cutover scripts | `~/backups/` | |
 
-**Procedure:**
+Never run `git init`/`git clone` in a docroot (a stray `.git` was once publicly served).
 
-1. `git push` locally (normal).
-2. SSH in, `cd /home/trailser/repositories/trailseries-theme && git pull origin main`.
-3. `cp` only the files that actually changed from the clone into the matching path under
-   `/home/trailser/stg.trailseries.bg` — do not blanket-sync the whole tree over SSH. Example for
-   a set of changed files:
-   ```
-   SRC=/home/trailser/repositories/trailseries-theme
-   DST=/home/trailser/stg.trailseries.bg
-   cp SRC/path/to/file DST/path/to/file   # repeat per changed file
-   ```
-4. Verify on the live file (e.g. `grep` for a string you just added) — don't assume the copy
-   landed correctly.
+**Procedure (every change goes to staging first, the owner approves, then live):**
 
-Only `wp-content/plugins/trailseries-results/` and `wp-content/themes/exhibz-child/` are ever
-copied into the docroot. `migration/`, `docs/`, `README.md` and `CLAUDE.md` never go there.
+1. `git push` locally.
+2. On the server: `cd ~/repositories/trailseries-theme && git pull -q origin main`.
+3. `cp` only the changed files from the clone into `~/stg.trailseries.bg/<same path>`, verify with `cmp`,
+   look at it on stg.trailseries.bg, get the owner's OK.
+4. Copy the same files to `~/public_html/<same path>` and `cmp` again. A **new** file that `functions.php`
+   requires must be copied **before** `functions.php`, otherwise every page is a white screen.
+5. Check the live URL (`grep` for a string you added, load 3-4 pages) and `wc -l ~/public_html/error_log`
+   before and after.
+
+Only `wp-content/plugins/trailseries-results/` and `wp-content/themes/exhibz-child/` are ever copied
+into a docroot. `migration/`, `docs/`, `README.md` and `CLAUDE.md` never go there.
+
+**Live and staging databases are separate since the cutover.** A data change (results, names, events,
+options) made on staging does **not** reach live; do it on live (`php ~/wp-cli.phar --path=$HOME/public_html ...`
+or the admin) and, if staging should match, on staging too. Code goes staging -> live as above.
+
+**PHP.** The account default is PHP 8.0, which our plugin cannot run on (`enum`). The `.htaccess` of live and
+staging therefore sets the PHP 8.5 handler **inside `<If "%{HTTP_HOST} =~ /^(www\.)?trailseries\.bg$/">`** so the
+other sites in the tree keep PHP 8.0. Do not remove the `<If>`. The `.htaccess` also holds the host-scoped
+HTTPS/www redirects, the security headers (HSTS is still short, raise it after a week of no problems) and a
+deny rule for `wp-config.php`; WP Rocket (live only) keeps its own block at the top. Backups of the live
+`.htaccess` / `wp-config.php` right after the cutover: `~/backups/live-*-after-cutover-20261128`.
+
+**WP Rocket runs only on live** (settings: cache 10 h, minify CSS/JS, no combine, no delay/defer JS, no
+unused-CSS, lazyload on with `tsr-ev__hero-img` excluded, preload off). The theme purges the page cache when
+results change (`tsr_purge_page_cache()`). It is not installed on staging.
+
+**The old site** is kept for reference at https://old.trailseries.bg (Basic auth user `trail`, password in
+`~/backups/.old-site-pw`). Rollback of the cutover (under 10 minutes): `bash ~/backups/rollback.sh` puts the
+old WordPress files from `~/old-wp-files` back into `~/public_html`; the old database `trailser_wrdp1` was
+never touched. Keep `~/old-wp-files` and `trailser_wrdp1` for one to two weeks, then they live on only in the
+archive (`~/backups/old-live-*`, also downloaded to the owner's computer). The cutover itself is described in
+`docs/CUTOVER-PLAN.md`; `~/backups/swap.sh` and `rollback.sh` are the scripts that were used.
 
 ## Results data lives outside the docroot
 
