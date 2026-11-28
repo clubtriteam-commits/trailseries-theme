@@ -8774,3 +8774,10 @@ h1, h2, h3, h4, h5, h6 {
 .tsr-rnav__dist {
 	position: relative;
 }
+
+/* DNF / DNS / DSQ: the label is the result, the time beside it is only a compromise time */
+.tsr-time--dnf {
+	font-family: "Geist", system-ui, sans-serif;
+	font-weight: 500;
+	color:       var(--tsr-muted);
+}

@@ -135,7 +135,9 @@ final class TSR_Renderer {
 			TSR_Status::Finished       => '<b class="tsr-time">' . esc_html( $row->finish_time ) . '</b>',
 			TSR_Status::FinishedNoTime => '' !== $row->finish_time ? '<b class="tsr-time">' . esc_html( $row->finish_time ) . '</b>' : '<span class="tsr-flag">финиш без време</span>',
 			TSR_Status::OverTimeLimit  => trim( '<b class="tsr-time">' . esc_html( $row->finish_time ) . '</b> <span class="tsr-flag">извън лимита</span>' ),
-			default                    => '<span class="tsr-flag">' . esc_html( $row->status->value ) . '</span>', // DNF, DNS, DSQ
+			// DNF, DNS, DSQ are set by the timing (a person). A time next to them is only a compromise (e.g. one lap) and is shown beside the label.
+			default                    => '<span class="tsr-flag">' . esc_html( $row->status->value ) . '</span>'
+				. ( '' !== $row->finish_time ? ' <span class="tsr-time tsr-time--dnf">' . esc_html( $row->finish_time ) . '</span>' : '' ),
 		};
 	}
 }
