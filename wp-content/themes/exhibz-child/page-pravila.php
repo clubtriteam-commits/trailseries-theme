@@ -132,9 +132,9 @@ $tsr_pr_rules = array(
 								<option value="10" selected>Средна (8–13,9 км)</option>
 								<option value="15">Дълга (14+ км)</option>
 								<option value="20">Бонус: най-дългата</option>
-								<option value="15">Бонус: втората</option>
-								<option value="10">Бонус: третата</option>
-								<option value="5">Бонус: четвъртата</option>
+								<option value="15">Бонус: дългата</option>
+								<option value="10">Бонус: средната</option>
+								<option value="5">Бонус: късата</option>
 							</select>
 						</label>
 						<label for="tsr-pr-place">Място
