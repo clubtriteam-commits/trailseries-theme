@@ -10142,6 +10142,12 @@ h1, h2, h3, h4, h5, h6 {
 	}
 }
 
+@media (max-width: 700px) {
+	.tsr-rec__bar {
+		position: static;
+	}
+}
+
 @media (max-width: 560px) {
 	.tsr-rec__colh {
 		display: none;
