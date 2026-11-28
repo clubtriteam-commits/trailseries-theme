@@ -42,6 +42,7 @@ final class TSR_CLI {
 		WP_CLI::add_command( 'tsr import-standings', array( $instance, 'import_standings' ) );
 		WP_CLI::add_command( 'tsr alias', array( $instance, 'alias' ) );
 		WP_CLI::add_command( 'tsr alias-auto', array( $instance, 'alias_auto' ) );
+		WP_CLI::add_command( 'tsr check-results', array( $instance, 'check_results' ) );
 	}
 
 	/**
@@ -180,6 +181,74 @@ final class TSR_CLI {
 		update_option( TSR_Runner_Merge::OPTION, $plan['map'], false );
 		do_action( 'tsr_results_updated' );
 		WP_CLI::success( 'Automatic merges stored; caches flushed.' );
+	}
+
+	/**
+	 * Check every published results table for times that do not fit
+	 * (TSR_Result_Checks: faster than the place-1 winner, times going
+	 * backwards, 0:00:00 finishers, impossible pace). Read-only.
+	 *
+	 * ## OPTIONS
+	 *
+	 * [--report=<file>]
+	 * : Write every finding to a JSON file (outside the web root: names of real people).
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     wp tsr check-results
+	 *     wp tsr check-results --report=/home/trailser/tsr-data/results-check.json
+	 *
+	 * @param array<int, string>    $args
+	 * @param array<string, string> $assoc_args
+	 */
+	public function check_results( array $args, array $assoc_args ): void {
+		$ids    = get_posts( array( 'post_type' => 'ts_result', 'post_status' => 'publish', 'posts_per_page' => -1, 'fields' => 'ids', 'orderby' => 'ID', 'order' => 'ASC' ) );
+		$found  = array();
+		$counts = array();
+		$broken = 0;
+		foreach ( $ids as $id ) {
+			try {
+				$set = TSR_Repository::load( (int) $id );
+			} catch ( Exception $e ) {
+				++$broken;
+				continue;
+			}
+			if ( null === $set ) {
+				continue;
+			}
+			$km     = (float) get_post_meta( (int) $id, '_tsr_distance_km', true );
+			$issues = TSR_Result_Checks::check( $set, $km > 0 ? $km : null );
+			if ( array() === $issues ) {
+				continue;
+			}
+			foreach ( $issues as $i ) {
+				$counts[ $i['type'] ] = ( $counts[ $i['type'] ] ?? 0 ) + 1;
+			}
+			$found[] = array(
+				'id'     => (int) $id,
+				'title'  => get_the_title( (int) $id ),
+				'season' => (int) get_post_meta( (int) $id, '_tsr_season', true ),
+				'km'     => $km,
+				'url'    => get_permalink( (int) $id ),
+				'issues' => $issues,
+			);
+		}
+		WP_CLI::log( sprintf( '%d tables checked, %d with findings, %d failed to load.', count( $ids ), count( $found ), $broken ) );
+		foreach ( $counts as $type => $n ) {
+			WP_CLI::log( "  {$type}: {$n}" );
+		}
+		if ( isset( $assoc_args['report'] ) ) {
+			$file = (string) $assoc_args['report'];
+			$root = realpath( ABSPATH );
+			$dir  = realpath( dirname( $file ) );
+			if ( false === $dir || ( false !== $root && str_starts_with( $dir . '/', rtrim( $root, '/' ) . '/' ) ) ) {
+				WP_CLI::error( '--report must be in an existing directory outside the web root (names of real people).' );
+			}
+			file_put_contents( $file, wp_json_encode( $found, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT ) );
+			chmod( $file, 0600 );
+			WP_CLI::log( "Report: {$file}" );
+		}
+		WP_CLI::success( 'Done (read-only).' );
 	}
 
 	/**

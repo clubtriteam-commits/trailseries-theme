@@ -36,6 +36,7 @@ require TSR_PLUGIN_DIR . 'includes/class-runner-alias.php';
 require TSR_PLUGIN_DIR . 'includes/class-runner-merge.php';
 require TSR_PLUGIN_DIR . 'includes/class-scoring.php';
 require TSR_PLUGIN_DIR . 'includes/class-renderer.php';
+require TSR_PLUGIN_DIR . 'includes/class-result-checks.php';
 require TSR_PLUGIN_DIR . 'includes/class-post-types.php';
 require TSR_PLUGIN_DIR . 'includes/template-functions.php';
 require TSR_PLUGIN_DIR . 'includes/class-routing.php';

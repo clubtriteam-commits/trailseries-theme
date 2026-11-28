@@ -141,7 +141,13 @@ final class TSR_Admin_Upload {
 				continue;
 			}
 			try {
-				self::build_set( $section['rows'] );
+				$set = self::build_set( $section['rows'] );
+				// Owner rule 2026-11-28: gaps read from place 1, so a faster
+				// time further down, times going backwards, 0:00:00 or an
+				// impossible pace are flagged before publishing (warnings only).
+				foreach ( TSR_Result_Checks::check( $set, $section['km'] ? (float) $section['km'] : null ) as $issue ) {
+					$section['warnings'][] = 'Проверка: ' . $issue['text'];
+				}
 			} catch ( InvalidArgumentException $e ) {
 				$section['errors'][] = $e->getMessage();
 			}
