@@ -1,2 +1,3 @@
 old_url,reason
 https://trailseries.bg/news/,"News post (Новини след The Cactus Run) with one podium table of 25 rows, identical in the old site's WXR and on staging. The extractor split it into 6 three-row sections, so the manifest expects results tables that were never meant to be imported. Checked 2026-11-13."
+https://trailseries.bg/september-run-2/,"Checked 2026-11-28: the old page lists Весела Димитрова three times with one time in the 5 km women table; the two repeats were dropped on staging, so 72 rows against the manifest 74 (owner-approved data fix)."

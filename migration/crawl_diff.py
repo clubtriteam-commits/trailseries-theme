@@ -71,7 +71,7 @@ RETRIES             = 4
 REDIRECT_STATUSES  = frozenset({301, 302, 303, 307, 308})
 TRANSIENT_STATUSES = frozenset({429, 502, 503, 504})
 
-TABLE_RE = re.compile(rb'<table class="tsr-results"')
+TABLE_RE = re.compile(rb'<table class="tsr-results[" ]')  # also matches "tsr-results tsr-results--race" (results page redesign, ADR-006)
 ROW_RE   = re.compile(rb'<tr class="tsr-status-')
 
 REPORT_FIELDS = [
