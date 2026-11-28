@@ -54,10 +54,12 @@ $records = array();
 // embeds the results cache generation (tsr_cache_gen(), functions.php),
 // so any results write — import, admin edit, post deletion — invalidates
 // it without waiting out the TTL.
-$tsr_records_key = 'tsr_course_records_g' . tsr_cache_gen();
+$tsr_records_key = 'tsr_course_records2_g' . tsr_cache_gen();
 $cached          = get_transient( $tsr_records_key );
-if ( false !== $cached ) {
-	$records = $cached;
+$tsr_suspect     = array(); // times under 3:00 min/km that were kept out: to be checked (shown to admins)
+if ( is_array( $cached ) && isset( $cached['records'] ) ) {
+	$records     = $cached['records'];
+	$tsr_suspect = $cached['suspect'];
 } else {
 	$all_posts = get_posts(
 		array(
@@ -104,6 +106,16 @@ if ( false !== $cached ) {
 
 			$name = trim( (string) ( $row['first_name'] ?? '' ) . ' ' . (string) ( $row['last_name'] ?? '' ) );
 
+			// 0:00:00 is a DNF, never a record; a pace under 3:00 min/km waits for a check (owner 2026-11-28).
+			$check = tsr_record_check( $time_sec, (float) $distance_km );
+			if ( 'zero' === $check ) {
+				continue;
+			}
+			if ( 'fast' === $check ) {
+				$tsr_suspect[] = array( 'event' => $event_base, 'dist' => $dist_key, 'name' => $name, 'time' => $time_str, 'sec' => $time_sec, 'km' => (float) $distance_km, 'year' => $year, 'post_id' => $pid );
+				continue;
+			}
+
 			if (
 				! isset( $records[ $event_base ][ $dist_key ] ) ||
 				$time_sec < $records[ $event_base ][ $dist_key ]['time_sec']
@@ -120,7 +132,8 @@ if ( false !== $cached ) {
 	}
 
 	ksort( $records );
-	set_transient( $tsr_records_key, $records, 6 * HOUR_IN_SECONDS );
+	usort( $tsr_suspect, static fn( array $a, array $b ): int => array( $a['year'], $a['event'] ) <=> array( $b['year'], $b['event'] ) );
+	set_transient( $tsr_records_key, array( 'records' => $records, 'suspect' => $tsr_suspect ), 6 * HOUR_IN_SECONDS );
 }
 ?>
 
@@ -152,9 +165,26 @@ if ( false !== $cached ) {
 				<p>
 					Рекорд = най-бързо регистрирано финишно време за дадено трасе и
 					дистанция. Едно и също име на събитие се счита за едно и също
-					трасе, независимо от годината.
+					трасе, независимо от годината. Време 0:00:00 е DNF и не е рекорд;
+					време със средно темпо под 3:00 мин/км не се брои, докато не бъде
+					проверено.
 				</p>
 			</section>
+
+			<?php if ( array() !== $tsr_suspect && current_user_can( 'manage_options' ) ) : ?>
+				<section class="tsr-prose-section tsr-notice tsr-notice--info">
+					<h2>За проверка (виждат се само от администратор)</h2>
+					<p>Тези времена са с темпо под 3:00 мин/км и са извън рекордите. Провери протокола на състезанието.</p>
+					<ul>
+						<?php foreach ( $tsr_suspect as $tsr_s ) : ?>
+							<li>
+								<a href="<?php echo esc_url( get_permalink( $tsr_s['post_id'] ) ); ?>"><?php echo esc_html( $tsr_s['event'] . ' ' . ( $tsr_s['year'] ?: '' ) . ', ' . $tsr_s['dist'] ); ?></a>:
+								<?php echo esc_html( $tsr_s['name'] . ', ' . $tsr_s['time'] . ' (' . sprintf( '%d:%02d', intdiv( (int) round( $tsr_s['sec'] / $tsr_s['km'] ), 60 ), (int) round( $tsr_s['sec'] / $tsr_s['km'] ) % 60 ) . ' мин/км)' ); ?>
+							</li>
+						<?php endforeach; ?>
+					</ul>
+				</section>
+			<?php endif; ?>
 
 			<?php foreach ( $records as $event_name => $distances ) :
 				ksort( $distances );

@@ -1463,6 +1463,26 @@ if ( ! function_exists( 'tsr_track_result_stats' ) ) {
 }
 
 /**
+ * Can this finish time be a record? (owner rule 2026-11-28)
+ *  - 0:00:00 is a DNF with no time (never a record);
+ *  - an average pace under 3:00 min/km is suspicious: it is kept out of the records
+ *    until somebody has checked the protocol (shortened course, wrong column).
+ *
+ * @param int   $secs Finish time in seconds (tsr_time_to_seconds()).
+ * @param float $km   Nominal distance of the table; 0 = unknown (no pace check).
+ * @return string 'ok', 'zero' or 'fast'.
+ */
+function tsr_record_check( int $secs, float $km ): string {
+	if ( $secs <= 0 ) {
+		return 'zero';
+	}
+	if ( $km > 0 && $secs / $km < 180 ) {
+		return 'fast';
+	}
+	return 'ok';
+}
+
+/**
  * First season whose results count towards a track's records: the admin value
  * (Tools → Трасета — етикети, option 'tsr_track_records_from'), else the
  * track's own "year" in tracks.json, else 0 (all seasons).

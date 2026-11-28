@@ -88,7 +88,7 @@ if ( ! is_array( $tsr_event_index ) ) {
 }
 $tsr_known_event = $tsr_searching && isset( $tsr_event_index[ $tsr_event_slug ] );
 
-$tsr_event_key = 'tsr_event_g' . tsr_cache_gen() . '_' . md5( $tsr_event_slug );
+$tsr_event_key = 'tsr_event2_g' . tsr_cache_gen() . '_' . md5( $tsr_event_slug );
 $tsr_event_hit = $tsr_known_event ? get_transient( $tsr_event_key ) : false;
 
 // ── Branch B: single event history ───────────────────────────────────────────
@@ -148,6 +148,10 @@ if ( $tsr_known_event && ! is_array( $tsr_event_hit ) ) {
 				continue;
 			}
 			$tsr_secs = tsr_time_to_seconds( $tsr_t );
+			// 0:00:00 is a DNF; a pace under 3:00 min/km waits for a check (owner 2026-11-28).
+			if ( 'ok' !== tsr_record_check( $tsr_secs, (float) get_post_meta( $tsr_p->ID, '_tsr_distance_km', true ) ) ) {
+				continue;
+			}
 			if ( ! isset( $tsr_records[ $tsr_dk ] )
 				|| $tsr_secs < tsr_time_to_seconds( $tsr_records[ $tsr_dk ]['time'] ) ) {
 				$tsr_records[ $tsr_dk ] = array(
