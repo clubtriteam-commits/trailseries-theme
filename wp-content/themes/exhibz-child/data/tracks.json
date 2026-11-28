@@ -287,7 +287,11 @@
       ]
     },
     {
-      "name": "Buhovo Half Marathon", "calendar_km": [10, 21],
+      "name": "Buhovo Half Marathon",
+      "calendar_km": [
+        10,
+        21
+      ],
       "tracks": [
         {
           "title": "Buhovo Half Marathon",
@@ -1203,6 +1207,33 @@
           "start_lat": 42.70155,
           "start_lng": 23.14517,
           "status": "current"
+        }
+      ]
+    },
+    {
+      "name": "Пасарел",
+      "tracks": [
+        {
+          "title": "Пасарел 6,6 км",
+          "variant": "6,6 км",
+          "slug": "pasarel-66km-2012",
+          "year": 2012,
+          "distance_km": 6.6,
+          "ascent_m": 216,
+          "descent_m": 216,
+          "stars": 1,
+          "status": "legacy"
+        },
+        {
+          "title": "Пасарел 11,5 км",
+          "variant": "11,5 км",
+          "slug": "pasarel-115km-2012",
+          "year": 2012,
+          "distance_km": 11.5,
+          "ascent_m": 413,
+          "descent_m": 412,
+          "stars": 2,
+          "status": "legacy"
         }
       ]
     }
