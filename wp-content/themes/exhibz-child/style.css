@@ -9414,3 +9414,106 @@ h1, h2, h3, h4, h5, h6 {
 	font-size: 0.78rem;
 	color:     var(--tsr-muted);
 }
+
+/* ── profile: Форма as chips per start (owner 2026-11-28) ── */
+.tsr-rp-form__tiles {
+	display:               grid;
+	grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+	gap:                   0.6rem;
+	margin-bottom:         1rem;
+}
+
+.tsr-rp-form__tile {
+	padding:       0.7rem 0.85rem;
+	border-radius: 14px;
+	background:    var(--tsr-bg);
+}
+
+.tsr-rp-form__tile small {
+	display:        block;
+	font-size:      0.66rem;
+	font-weight:    600;
+	letter-spacing: 0.07em;
+	text-transform: uppercase;
+	color:          var(--tsr-muted);
+}
+
+.tsr-rp-form__tile b {
+	display:              block;
+	font-family:          "Ubuntu", sans-serif;
+	font-size:            1.4rem;
+	line-height:          1.25;
+	color:                var(--tsr-navy);
+	font-variant-numeric: tabular-nums;
+}
+
+.tsr-rp-form__tile span {
+	font-size: 0.8rem;
+	color:     var(--tsr-muted);
+}
+
+.tsr-rp-fy {
+	display:               grid;
+	grid-template-columns: 3rem minmax(0, 1fr) auto;
+	align-items:           center;
+	gap:                   0.7rem;
+	padding:               0.55rem 0;
+	border-top:            1px solid var(--tsr-border);
+	font-variant-numeric:  tabular-nums;
+}
+
+.tsr-rp-fy__y {
+	font-family: "Ubuntu", sans-serif;
+	font-size:   1.02rem;
+}
+
+.tsr-rp-fy__c {
+	display:   flex;
+	flex-wrap: wrap;
+	gap:       0.35rem;
+}
+
+.tsr-rp-chip {
+	min-width:     2.5rem;
+	min-height:    32px;
+	padding:       0.25rem 0.4rem;
+	border:        0;
+	border-radius: 9px;
+	font:          inherit;
+	font-size:     0.85rem;
+	font-weight:   700;
+	text-align:    center;
+	cursor:        pointer;
+}
+
+.tsr-rp-chip.is-a { background: #0b4f6c; color: #fff; }
+.tsr-rp-chip.is-b { background: #2f8fb5; color: #fff; }
+.tsr-rp-chip.is-c { background: #a9d8ea; color: #0a1628; }
+.tsr-rp-chip.is-d { background: #e3eef3; color: #0a1628; box-shadow: inset 0 0 0 1px #c5d3da; }
+.tsr-rp-chip.is-x { background: var(--tsr-bg); color: var(--tsr-muted); font-size: 0.72rem; font-weight: 600; }
+.tsr-rp-chip.is-odd { opacity: 0.5; }
+
+.tsr-rp-chip.is-on,
+.tsr-rp-chip:focus-visible {
+	outline:        3px solid #c4480f;
+	outline-offset: 2px;
+}
+
+.tsr-rp-fy__a {
+	font-size:   0.78rem;
+	color:       var(--tsr-muted);
+	text-align:  right;
+	white-space: nowrap;
+}
+
+.tsr-rp-fy__a b {
+	display:     block;
+	font-family: "Ubuntu", sans-serif;
+	font-size:   1.05rem;
+	color:       var(--tsr-text);
+}
+
+.tsr-rp-legend--form {
+	flex-wrap: wrap;
+	gap:       0.35rem 1rem;
+}

@@ -1058,10 +1058,10 @@ function tsr_runner_profile_print( string $name, array $rows, array $mates = arr
 		<?php if ( count( $fins ) >= 3 ) : ?>
 			<section class="tsr-rp-card tsr-rp-chart" aria-labelledby="tsr-rp-form" hidden data-tsr-rp-chart>
 				<h2 id="tsr-rp-form">Форма</h2>
-				<p class="tsr-rp-card__sub">Колко процента от финиширалите в същата дистанция и пол са изпреварени. По-високо е по-добре. Линията е средното за годината.</p>
+				<p class="tsr-rp-card__sub">Всяко квадратче е един старт. Числото показва колко процента от финиширалите в същата дистанция и пол си изпреварил.</p>
 				<div data-chart="form"></div>
-				<ul class="tsr-rp-legend"><li><i style="background:#00aadd"></i>къса</li><li><i style="background:#0a1628"></i>средна</li><li><i style="background:#e05c1e"></i>дълга</li></ul>
-				<p class="tsr-rp-readout" aria-live="polite">Докосни точка, за да видиш състезанието.</p>
+				<ul class="tsr-rp-legend tsr-rp-legend--form"><li><i style="background:#0b4f6c"></i>90 и повече: в първите 10%</li><li><i style="background:#2f8fb5"></i>75–89: в първата четвърт</li><li><i style="background:#a9d8ea"></i>50–74: в горната половина</li><li><i style="background:#e3eef3;box-shadow:inset 0 0 0 1px #c5d3da"></i>под 50: в долната половина</li></ul>
+				<p class="tsr-rp-readout" aria-live="polite">Докосни квадратче, за да видиш състезанието.</p>
 			</section>
 			<?php if ( count( $years ) >= 2 ) : ?>
 				<section class="tsr-rp-card tsr-rp-chart" aria-labelledby="tsr-rp-vol" hidden data-tsr-rp-chart>

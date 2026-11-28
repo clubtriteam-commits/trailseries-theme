@@ -25,40 +25,50 @@
 	function box( name ) { return document.querySelector( '[data-chart="' + name + '"]' ); }
 	function show( el ) { el.closest( '[data-tsr-rp-chart]' ).hidden = false; }
 
-	// ── Form: percentile of every finish, yearly average ─────────────
+	// ── Form: one chip per start (percent of finishers beaten), a row per year ──
+	// Owner 2026-11-28: the axis chart was hard to read (every dot sat at the top).
 	( function () {
-		var el = box( 'form' ), pts = fins.filter( function ( r ) { return r.pct !== null; } ), n = pts.length;
-		if ( ! el || n < 3 ) { return; }
-		var W = 340, H = 190, L = 26, R = 6, T = 8, B = 24, pw = W - L - R, ph = H - T - B;
-		var x = function ( i ) { return L + ( n === 1 ? pw / 2 : pw * i / ( n - 1 ) ); }, y = function ( v ) { return T + ph * ( 1 - v / 100 ); };
-		var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Процентил във всеки старт, ' + years[0] + '–' + thisYear + '">', path = '';
-		[ 0, 25, 50, 75, 100 ].forEach( function ( v ) { s += '<line x1="' + L + '" x2="' + ( W - R ) + '" y1="' + y( v ) + '" y2="' + y( v ) + '" stroke="#e2e6ea"/><text x="' + ( L - 5 ) + '" y="' + ( y( v ) + 3 ) + '" text-anchor="end">' + v + '</text>'; } );
-		var lastLabel = -99;
+		var el = box( 'form' ), pts = fins.filter( function ( r ) { return r.pct !== null; } );
+		if ( ! el || pts.length < 3 ) { return; }
+		var clean = function ( a ) { return a.filter( function ( r ) { return r.pct !== null && ! r.odd; } ).map( function ( r ) { return r.pct; } ); };
+		var band = function ( p ) { return p >= 90 ? 'a' : p >= 75 ? 'b' : p >= 50 ? 'c' : 'd'; };
+		var all = avg( clean( pts ) ), per = [], best = null;
 		years.forEach( function ( yr ) {
-			var idx = []; pts.forEach( function ( r, i ) { if ( r.y === yr ) { idx.push( i ); } } );
-			if ( ! idx.length ) { return; }
-			var a = avg( idx.map( function ( i ) { return pts[ i ]; } ).filter( function ( r ) { return ! r.odd; } ).map( function ( r ) { return r.pct; } ) );
-			var x0 = x( idx[0] ) - 3, x1 = x( idx[ idx.length - 1 ] ) + 3, mid = ( x0 + x1 ) / 2;
-			if ( a !== null ) { path += 'M' + x0 + ' ' + y( a ) + 'H' + x1; }
-			if ( mid - lastLabel > 16 ) { s += '<text x="' + mid + '" y="' + ( H - 6 ) + '" text-anchor="middle">' + yy( yr ) + '</text>'; lastLabel = mid; }
-			if ( idx[0] > 0 ) { s += '<line x1="' + ( x0 - 2.5 ) + '" x2="' + ( x0 - 2.5 ) + '" y1="' + T + '" y2="' + ( T + ph ) + '" stroke="#eef1f4"/>'; }
+			var list = ROWS.filter( function ( r ) { return r.y === yr; } ), a = avg( clean( list ) );
+			per.push( { y: yr, list: list, a: a } );
+			if ( a !== null && ( best === null || Math.round( a ) >= Math.round( best.a ) ) ) { best = { y: yr, a: a }; }
 		} );
-		s += '<path d="' + path + '" stroke="#0088bb" stroke-width="3" stroke-linecap="round" fill="none"/>';
-		pts.forEach( function ( r, i ) {
-			s += '<g class="tsr-rp-dot" tabindex="0" role="button" data-i="' + i + '" aria-label="' + esc( r.e + ' ' + r.y + ', ' + km( r.km ) + ': ' + r.pct + '%' ) + '"><circle cx="' + x( i ) + '" cy="' + y( r.pct ) + '" r="12" fill="transparent"/><circle cx="' + x( i ) + '" cy="' + y( r.pct ) + '" r="4" fill="' + ( COL[ r.cat ] || '#8a94a3' ) + '" stroke="#fff" stroke-width="1.5"' + ( r.odd ? ' opacity=".35"' : '' ) + '/></g>';
+		var last = null;
+		per.forEach( function ( p ) { if ( p.a !== null ) { last = p; } } );
+		var tile = function ( k, v, n ) { return '<div class="tsr-rp-form__tile"><small>' + k + '</small><b>' + v + '</b><span>' + n + '</span></div>'; };
+		var s = '<div class="tsr-rp-form__tiles">';
+		if ( all !== null ) { s += tile( 'Средно за всички години', 'пред ' + Math.round( all ) + '%', pts.length + ( pts.length === 1 ? ' финиш' : ' финиша' ) ); }
+		if ( best && per.length > 1 ) { s += tile( 'Най-добра година', best.y, 'средно пред ' + Math.round( best.a ) + '%' ); }
+		if ( last && per.length > 1 && all !== null ) {
+			var d = Math.round( last.a ) - Math.round( all );
+			s += tile( 'Последна година', last.y, 'пред ' + Math.round( last.a ) + '% · ' + ( d === 0 ? 'колкото средното' : ( d > 0 ? 'с ' + d + ' над средното' : 'с ' + ( -d ) + ' под средното' ) ) );
+		}
+		s += '</div>';
+		var chips = [];
+		per.slice().reverse().forEach( function ( p ) {
+			s += '<div class="tsr-rp-fy"><b class="tsr-rp-fy__y">' + ( p.y || '-' ) + '</b><div class="tsr-rp-fy__c">';
+			p.list.forEach( function ( r ) {
+				var i = chips.push( r ) - 1, has = r.fin && r.pct !== null;
+				s += '<button type="button" class="tsr-rp-chip is-' + ( has ? band( r.pct ) : 'x' ) + ( r.odd ? ' is-odd' : '' ) + '" data-i="' + i + '" aria-label="' + esc( r.e + ' ' + r.y + ( has ? ': пред ' + r.pct + '%' : ': без финиш' ) ) + '">' + ( has ? r.pct : 'DNF' ) + '</button>';
+			} );
+			s += '</div><div class="tsr-rp-fy__a">' + ( p.a !== null ? '<b>' + Math.round( p.a ) + '%</b>' : '<b>-</b>' ) + p.list.length + ( p.list.length === 1 ? ' старт' : ' старта' ) + '</div></div>';
 		} );
-		el.innerHTML = s + '</svg>';
+		el.innerHTML = s;
 		show( el );
 		var out = el.parentNode.querySelector( '.tsr-rp-readout' );
-		function pick( d ) {
-			el.querySelectorAll( '.tsr-rp-dot.is-on' ).forEach( function ( o ) { o.classList.remove( 'is-on' ); } );
-			d.classList.add( 'is-on' );
-			var r = pts[ +d.dataset.i ];
-			out.innerHTML = '<b>' + esc( r.e + ' ' + r.y ) + '</b> · ' + esc( km( r.km ) ) + ( CAT[ r.cat ] ? ' (' + CAT[ r.cat ] + ')' : '' ) + ' · място ' + r.pl + ' от ' + r.n + ' · ' + hms( r.sec ) + ' · пред <b>' + r.pct + '%</b>' + ( r.odd ? ' · скъсено трасе?' : '' );
-		}
-		el.querySelectorAll( '.tsr-rp-dot' ).forEach( function ( d ) {
-			d.addEventListener( 'click', function () { pick( d ); } );
-			d.addEventListener( 'focus', function () { pick( d ); } );
+		el.querySelectorAll( '.tsr-rp-chip' ).forEach( function ( c ) {
+			c.addEventListener( 'click', function () {
+				el.querySelectorAll( '.tsr-rp-chip.is-on' ).forEach( function ( o ) { o.classList.remove( 'is-on' ); } );
+				c.classList.add( 'is-on' );
+				var r = chips[ +c.dataset.i ], has = r.fin && r.pct !== null;
+				out.innerHTML = '<b>' + esc( r.e + ' ' + r.y ) + '</b>' + ( r.km ? ' · ' + esc( km( r.km ) ) + ( CAT[ r.cat ] ? ' (' + CAT[ r.cat ] + ')' : '' ) : '' ) +
+					( has ? ' · място ' + r.pl + ' от ' + r.n + ' · ' + hms( r.sec ) + ' · пред <b>' + r.pct + '%</b>' + ( r.odd ? ' · скъсено трасе?' : '' ) : ' · без финиш' );
+			} );
 		} );
 	}() );
 
