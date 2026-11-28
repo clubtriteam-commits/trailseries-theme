@@ -1221,7 +1221,7 @@ add_action( 'save_post_ajde_events', static function ( int $post_id ): void {
 	$posted = (array) wp_unslash( $_POST['tsr_ev'] ?? array() ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- sanitized per field below.
 	foreach ( tsr_event_text_fields() as $key => [ , , $rows ] ) {
 		$raw = (string) ( $posted[ $key ] ?? '' );
-		if ( in_array( $key, array( '_tsr_reg_url', '_tsr_directions_url', '_tsr_start_photo' ), true ) ) {
+		if ( in_array( $key, array( '_tsr_reg_url', '_tsr_directions_url', '_tsr_start_photo', '_tsr_support_logo' ), true ) ) {
 			$val = esc_url_raw( trim( $raw ), array( 'https' ) );
 		} else {
 			$val = $rows > 0 ? sanitize_textarea_field( $raw ) : sanitize_text_field( $raw );
