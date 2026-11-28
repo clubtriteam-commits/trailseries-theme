@@ -54,7 +54,7 @@ $records = array();
 // embeds the results cache generation (tsr_cache_gen(), functions.php),
 // so any results write — import, admin edit, post deletion — invalidates
 // it without waiting out the TTL.
-$tsr_records_key = 'tsr_course_records2_g' . tsr_cache_gen();
+$tsr_records_key = 'tsr_course_records3_g' . tsr_cache_gen();
 $cached          = get_transient( $tsr_records_key );
 $tsr_suspect     = array(); // times under 3:00 min/km that were kept out: to be checked (shown to admins)
 if ( is_array( $cached ) && isset( $cached['records'] ) ) {
@@ -71,6 +71,10 @@ if ( is_array( $cached ) && isset( $cached['records'] ) ) {
 	);
 
 	foreach ( $all_posts as $pid ) {
+		// Kids runs and relays hold no records (owner 2026-11-28).
+		if ( tsr_is_kids_or_relay( (int) $pid ) ) {
+			continue;
+		}
 		// Grouping key: prefer explicit meta, fall back to post title.
 		$event_base  = (string) ( get_post_meta( $pid, '_tsr_event_base', true ) ?: get_the_title( $pid ) );
 		$distance_km = (string) ( get_post_meta( $pid, '_tsr_distance_km', true ) ?: '' );

@@ -1463,6 +1463,20 @@ if ( ! function_exists( 'tsr_track_result_stats' ) ) {
 }
 
 /**
+ * Is this results table a kids run or a relay? They hold no course records and
+ * score no points (owner 2026-11-28). By the table's title (деца, kids, 1000 м,
+ * щафета, …) or a distance of 2 km or less.
+ */
+function tsr_is_kids_or_relay( int $post_id ): bool {
+	$title = html_entity_decode( (string) get_the_title( $post_id ), ENT_QUOTES, 'UTF-8' );
+	if ( preg_match( '/дец|детск|kids|момче|момиче|малчуган|(?<![\d.,])1000\s*м|(?<![\d.,])1\s*(?:км|km|k)|щафет|relay/iu', $title ) ) {
+		return true;
+	}
+	$km = (float) get_post_meta( $post_id, '_tsr_distance_km', true );
+	return $km > 0 && $km <= 2.0;
+}
+
+/**
  * Can this finish time be a record? (owner rule 2026-11-28)
  *  - 0:00:00 is a DNF with no time (never a record);
  *  - an average pace under 3:00 min/km is suspicious: it is kept out of the records

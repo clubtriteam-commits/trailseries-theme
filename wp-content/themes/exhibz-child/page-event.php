@@ -88,7 +88,7 @@ if ( ! is_array( $tsr_event_index ) ) {
 }
 $tsr_known_event = $tsr_searching && isset( $tsr_event_index[ $tsr_event_slug ] );
 
-$tsr_event_key = 'tsr_event2_g' . tsr_cache_gen() . '_' . md5( $tsr_event_slug );
+$tsr_event_key = 'tsr_event3_g' . tsr_cache_gen() . '_' . md5( $tsr_event_slug );
 $tsr_event_hit = $tsr_known_event ? get_transient( $tsr_event_key ) : false;
 
 // ── Branch B: single event history ───────────────────────────────────────────
@@ -129,7 +129,10 @@ if ( $tsr_known_event && ! is_array( $tsr_event_hit ) ) {
 			'gender' => tsr_race_gender( $tsr_p ),
 		);
 
-		// Course record per distance category.
+		// Course record per distance category (kids runs and relays hold none).
+		if ( tsr_is_kids_or_relay( (int) $tsr_p->ID ) ) {
+			continue;
+		}
 		$tsr_raw = get_post_meta( $tsr_p->ID, '_tsr_result_set', true );
 		if ( '' === $tsr_raw ) {
 			continue;
