@@ -10355,7 +10355,7 @@ h1, h2, h3, h4, h5, h6 {
 	.tsr-ev2__about.is-solo .tsr-ev2__fact dl div { display: block; padding: 0; border: 0; }
 	.tsr-ev2__about.is-solo .tsr-ev2__fact dd { text-align: left; }
 	.tsr-ev2__about.is-solo .tsr-ev2__fact-cta { padding: 1rem 1.2rem; }
-	.tsr-ev2__hl { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+	.tsr-ev2__hl { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
 	.tsr-ev2__dists { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 	.tsr-ev2__two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 	.tsr-ev2__two.is-one { grid-template-columns: minmax(0, 720px); }
