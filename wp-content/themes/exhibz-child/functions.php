@@ -2486,6 +2486,17 @@ add_action( 'wp_head', static function (): void {
 }, 2 );
 
 /**
+ * The home page lists posts (show_on_front=posts), a case WordPress leaves without a canonical link: /, /?utm=... and the like
+ * would all be separate addresses for Google. Singular pages keep core's own rel=canonical (2026-11-29).
+ */
+add_action( 'wp_head', static function (): void {
+	if ( is_front_page() && ! is_singular() && ! is_paged() ) {
+		echo '<link rel="canonical" href="' . esc_url( home_url( '/' ) ) . '" />' . "
+";
+	}
+}, 1 );
+
+/**
  * Canonical URL for ts_result category sub-pages: point at their hub post
  * instead of self. The hub's accordion view (single-ts_result.php) renders
  * every category's full result table in the DOM, so a sub-page's own URL is
