@@ -171,6 +171,11 @@ $tsr_partners = get_posts(
 		),
 	)
 );
+// KrisoK Photography stays a partner on /partniori/ but shows on the home page only in "Приятели" (owner, 2026-12-01).
+$tsr_partners = array_values( array_filter(
+	$tsr_partners,
+	static fn( WP_Post $p ): bool => false === stripos( $p->post_title, 'krisok' )
+) );
 
 // 6. Stats.
 $tsr_total_races     = tsr_homepage_total_races();
@@ -914,6 +919,25 @@ foreach ( $tsr_map_groups as $tsr_gi => $tsr_g ) {
 					<?php endif; ?>
 					<span class="tsr-partner-card__name"><?php echo esc_html( $tsr_name ); ?></span>
 				</<?php echo $tsr_tag; // phpcs:ignore WordPress.Security.EscapeOutput ?>>
+			<?php endforeach; ?>
+		</div>
+
+		<?php
+		// "Приятели" row (owner, 2026-12-01): photographer, a charity friend and the live-tracking app.
+		$tsr_friends = array(
+			array( 'name' => 'KrisoK Photography', 'url' => 'https://www.facebook.com/KrisoKphotography', 'img' => 'krisok.webp', 'w' => 220, 'h' => 95 ),
+			array( 'name' => 'Една от 8', 'url' => 'https://www.ednaot8.bg/', 'img' => 'ednaot8.webp', 'w' => 498, 'h' => 279 ),
+			array( 'name' => 'RunTrack – проследяване на бегачи на живо', 'url' => 'https://runtrack.online/', 'img' => 'runtrack.webp', 'w' => 917, 'h' => 212 ),
+		);
+		?>
+		<h3 class="tsr-section__title tsr-friends__title" id="tsr-friends-title">Приятели</h3>
+		<div class="tsr-partners-strip tsr-friends-strip" role="list" aria-labelledby="tsr-friends-title">
+			<?php foreach ( $tsr_friends as $tsr_f ) : ?>
+				<a class="tsr-partner-card tsr-partner-card--friend" role="listitem" href="<?php echo esc_url( $tsr_f['url'] ); ?>" target="_blank" rel="noopener">
+					<span class="tsr-partner-card__logo">
+						<img src="<?php echo esc_url( get_stylesheet_directory_uri() . '/images/friends/' . $tsr_f['img'] ); ?>" width="<?php echo (int) $tsr_f['w']; ?>" height="<?php echo (int) $tsr_f['h']; ?>" alt="<?php echo esc_attr( $tsr_f['name'] ); ?>" loading="lazy" decoding="async">
+					</span>
+				</a>
 			<?php endforeach; ?>
 		</div>
 

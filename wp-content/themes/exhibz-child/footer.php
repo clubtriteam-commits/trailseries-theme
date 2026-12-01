@@ -73,13 +73,6 @@
 
 		<div class="tsr-footer__bottom">
 			<p class="tsr-footer__copy">&copy; <?php echo esc_html( gmdate( 'Y' ) ); ?> TrailSeries.bg · Всички права запазени</p>
-			<?php // Photographer of the series since 2012 (owner, 2026-11-19): small logo + link. ?>
-			<p class="tsr-footer__copy tsr-footer__credit">
-				<span>Снимки:</span>
-				<a href="https://www.facebook.com/KrisoKphotography" target="_blank" rel="noopener">
-					<img src="<?php echo esc_url( get_stylesheet_directory_uri() . '/images/krisok-white.png' ); ?>" width="74" height="32" alt="KrisoK Photography" loading="lazy" decoding="async">
-				</a>
-			</p>
 		</div>
 	</div>
 </footer>

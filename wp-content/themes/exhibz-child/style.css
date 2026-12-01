@@ -10374,3 +10374,20 @@ h1, h2, h3, h4, h5, h6 {
 	.tsr-ev2__stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 	.tsr-ev2__stats dt { min-height: 0; }
 }
+
+
+/* Home "Приятели" row under the partners: KrisoK, Една от 8, RunTrack (owner, 2026-12-01).
+   It reuses the .tsr-partners-strip look (plain grey logos, colour on hover). */
+.tsr-friends__title {
+	margin-top: 2.5rem;
+}
+.tsr-friends-strip .tsr-partner-card__logo {
+	width:  190px;
+	height: 80px;
+}
+@media (max-width: 640px) {
+	.tsr-friends-strip .tsr-partner-card__logo {
+		width:  130px;
+		height: 60px;
+	}
+}
