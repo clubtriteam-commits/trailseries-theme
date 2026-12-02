@@ -927,7 +927,7 @@ foreach ( $tsr_map_groups as $tsr_gi => $tsr_g ) {
 		$tsr_friends = array(
 			array( 'name' => 'KrisoK Photography', 'url' => 'https://www.facebook.com/KrisoKphotography', 'img' => 'krisok.webp', 'w' => 220, 'h' => 95 ),
 			array( 'name' => 'Една от 8', 'url' => 'https://www.ednaot8.bg/', 'img' => 'ednaot8.webp', 'w' => 498, 'h' => 279 ),
-			array( 'name' => 'RunTrack – проследяване на бегачи на живо', 'url' => 'https://runtrack.online/', 'img' => 'runtrack.webp', 'w' => 917, 'h' => 212 ),
+			array( 'name' => 'RunTrack – проследяване на бегачи на живо', 'url' => 'https://runtrack.online/trailseries', 'img' => 'runtrack.webp', 'w' => 917, 'h' => 212 ),
 		);
 		?>
 		<h3 class="tsr-section__title tsr-friends__title" id="tsr-friends-title">Приятели</h3>
