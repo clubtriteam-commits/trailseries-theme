@@ -18,6 +18,10 @@ add_action( 'after_setup_theme', static function (): void {
 	add_theme_support( 'html5', array( 'search-form', 'gallery', 'caption', 'style', 'script' ) );
 	// Header logo is shown at most 70 px tall: a 2× copy instead of the full upload (Lighthouse 2026-11-26).
 	add_image_size( 'tsr-logo', 0, 140 );
+	// Card images (news, calendar, stories) are shown 380 px wide on desktop and ~370 px at DPR 1.75 on phones;
+	// without these two sizes the browser jumped from 300 to 768 px (2026-12-04).
+	add_image_size( 'tsr-480', 480, 0 );
+	add_image_size( 'tsr-640', 640, 0 );
 
 	/**
 	 * Navigation menu locations.
