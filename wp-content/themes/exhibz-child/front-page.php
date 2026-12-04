@@ -931,9 +931,9 @@ foreach ( $tsr_map_groups as $tsr_gi => $tsr_g ) {
 		);
 		?>
 		<h3 class="tsr-section__title tsr-friends__title" id="tsr-friends-title">Приятели</h3>
-		<div class="tsr-partners-strip tsr-friends-strip" role="list" aria-labelledby="tsr-friends-title">
+		<div class="tsr-partners-strip tsr-friends-strip">
 			<?php foreach ( $tsr_friends as $tsr_f ) : ?>
-				<a class="tsr-partner-card tsr-partner-card--friend" role="listitem" href="<?php echo esc_url( $tsr_f['url'] ); ?>" target="_blank" rel="noopener">
+				<a class="tsr-partner-card tsr-partner-card--friend" href="<?php echo esc_url( $tsr_f['url'] ); ?>" target="_blank" rel="noopener">
 					<span class="tsr-partner-card__logo">
 						<img src="<?php echo esc_url( get_stylesheet_directory_uri() . '/images/friends/' . $tsr_f['img'] ); ?>" width="<?php echo (int) $tsr_f['w']; ?>" height="<?php echo (int) $tsr_f['h']; ?>" alt="<?php echo esc_attr( $tsr_f['name'] ); ?>" loading="lazy" decoding="async">
 					</span>
